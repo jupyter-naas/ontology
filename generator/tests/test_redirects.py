@@ -97,6 +97,10 @@ class TestComputeRedirects(unittest.TestCase):
             "/cco/information-content-entity",
         )
 
+    def test_missing_folder_levels_are_added(self) -> None:
+        self.assertEqual(self.map["/abi/continuant"], "/bfo/continuant")
+        self.assertEqual(self.map["/abi/continuant/generically dependent continuant"], "/bfo/generically-dependent-continuant")
+
     def test_http_https_iri_variants_match(self) -> None:
         self.assertEqual(self.map["/abi/continuant/generically dependent continuant/brand"], "/applications/brand")
 

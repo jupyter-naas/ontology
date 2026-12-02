@@ -293,6 +293,14 @@ def compute_redirects(
             add(url.path, url.path.rstrip("/"), "slash", static_rule=True)
         # else: the page still exists at the same URL (200), nothing to do
 
+    # Legacy folder levels missing from the sitemap, e.g. /bfo/Continuant.
+    for key in [k for k in legacy_map if FUNCTION_PREFIX.match(k)]:
+        segments = key.strip("/").split("/")
+        for depth in range(2, len(segments)):
+            ancestor = "/" + "/".join(segments[:depth])
+            if ancestor not in legacy_map:
+                add(ancestor, hierarchical(ancestor)[0], "ancestor", static_rule=False)
+
     # Renamed and removed terms of the slug lock (D5).
     for iri in sorted(lock):
         entry = lock[iri]
