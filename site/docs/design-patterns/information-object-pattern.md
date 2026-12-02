@@ -3,6 +3,8 @@ title: Information Object Pattern
 sidebar_label: Information Object Pattern
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Information Object Pattern
 
 **Pattern Type:** CCO Information Pattern  
@@ -22,26 +24,16 @@ Use the CCO Information Object pattern where:
 
 ## Pattern Structure
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    ICE[Information Content Entity<br/>cco:InformationContentEntity]
-    IBE[Information Bearing Entity<br/>cco:InformationBearingEntity]
-    Document[Document<br/>cco:Document]
-    Database[Database<br/>abi:Database]
-    
-    ICE -->|concretized by| IBE
-    IBE -->|subclass| Document
-    IBE -->|subclass| Database
-    
-    classDef info fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
-    classDef bearer fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
-    classDef concrete fill:#fff3e0,stroke:#ff9800,stroke-width:1px
-    
-    class ICE info
-    class IBE bearer
-    class Document,Database concrete
-```
+<OntologyGraph
+  title="Information Object pattern: content concretized by bearing entities"
+  nodes={[
+    {id: 'ICE', ontology: 'cco', url: '/cco/information-content-entity', label: 'Information Content Entity', details: ['cco:InformationContentEntity']},
+    {id: 'IBE', ontology: 'cco', url: '/cco/information-bearing-entity', label: 'Information Bearing Entity', details: ['cco:InformationBearingEntity']},
+    {id: 'Document', ontology: 'cco', label: 'Document', details: ['cco:Document']},
+    {id: 'Database', ontology: 'abi', label: 'Database', details: ['abi:Database']},
+  ]}
+  edges={['ICE -> IBE: concretized by', 'IBE -> Document: subclass', 'IBE -> Database: subclass']}
+/>
 
 ## Implementation
 

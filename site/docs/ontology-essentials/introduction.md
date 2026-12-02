@@ -3,6 +3,8 @@ sidebar_position: 1
 slug: /
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Introduction
 
 The **Naas Ontology** is a comprehensive semantic framework that systematically incorporates **Basic Formal Ontology (BFO)** and **Common Core Ontologies (CCO)**, extending them through domain-specific and application-level ontologies for AI-powered knowledge management.
@@ -11,43 +13,22 @@ The **Naas Ontology** is a comprehensive semantic framework that systematically 
 
 The Naas Ontology follows a principled 4-level hierarchy based on ontological abstraction:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Top-Level"
-        A[BFO - Basic Formal Ontology]
-        A2[bfo-core.ttl<br/>owl.ttl]
-    end
-    
-    subgraph "Mid-Level"
-        B[CCO - Common Core Ontologies]
-        B2[AgentOntology.ttl<br/>EventOntology.ttl<br/>QualityOntology.ttl<br/>ArtifactOntology.ttl]
-    end
-    
-    subgraph "Domain-Level"
-        C[Domain-Level Ontologies]
-        C2[AIAgentOntology.ttl<br/>OrganizationOntology.ttl<br/>CapabilityOntology.ttl<br/>PersonOntology.ttl]
-    end
-    
-    subgraph "Application-Level"
-        D[Application-Level Ontologies]
-        D2[FoundryOntology.ttl<br/>DataSourceOntology.ttl]
-    end
-    
-    A --> B
-    B --> C
-    C --> D
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    classDef dataLayer fill:#f3e5f5,stroke:#9c27b0,stroke-width:1px,color:#4a148c
-    
-    class A,A2 userExp
-    class B,B2 platform
-    class C,C2 aiEngine
-    class D,D2 dataLayer
-```
+<OntologyGraph
+  title="The four ontology levels, from BFO to the applications"
+  groups={[
+    {id: 'top', label: 'Top-Level'},
+    {id: 'mid', label: 'Mid-Level'},
+    {id: 'domain', label: 'Domain-Level'},
+    {id: 'app', label: 'Application-Level'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'top', ontology: 'bfo', url: '/bfo', label: 'BFO - Basic Formal Ontology', details: ['bfo-core.ttl', 'owl.ttl']},
+    {id: 'B', group: 'mid', ontology: 'cco', url: '/cco', label: 'CCO - Common Core Ontologies', details: ['AgentOntology.ttl', 'EventOntology.ttl', 'QualityOntology.ttl', 'ArtifactOntology.ttl']},
+    {id: 'C', group: 'domain', ontology: 'abi', url: '/abi', label: 'Domain-Level Ontologies', details: ['AIAgentOntology.ttl', 'OrganizationOntology.ttl', 'CapabilityOntology.ttl', 'PersonOntology.ttl']},
+    {id: 'D', group: 'app', ontology: 'applications', url: '/applications', label: 'Application-Level Ontologies', details: ['FoundryOntology.ttl', 'DataSourceOntology.ttl']},
+  ]}
+  edges={['A -> B', 'B -> C', 'C -> D']}
+/>
 
 ## Core Principles
 
@@ -79,46 +60,27 @@ The ontology enables intelligent routing based on BFO's process categorization r
 
 Each AI module in the ABI system extends the core ontological framework:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph LR
-    subgraph "Core Framework"
-        A[Core Ontology Module]
-        A1[ontology/ontologies/<br/>├── top-level/<br/>├── mid-level/<br/>├── domain-level/<br/>└── application-level/]
-    end
-    
-    subgraph "AI Module Extensions"
-        B[Claude Module]
-        C[Gemini Module]
-        D[Gemma Module]
-        E[Qwen Module]
-    end
-    
-    subgraph "Module Ontologies"
-        B1[claude/ontologies/]
-        C1[gemini/ontologies/]
-        D1[gemma/ontologies/]
-        E1[qwen/ontologies/]
-    end
-    
-    A --> B
-    A --> C
-    A --> D
-    A --> E
-    
-    B --> B1
-    C --> C1
-    D --> D1
-    E --> E1
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A,A1 userExp
-    class B,C,D,E platform
-    class B1,C1,D1,E1 aiEngine
-```
+<OntologyGraph
+  title="Core ontology module and the ontologies of the AI modules"
+  direction="LR"
+  groups={[
+    {id: 'core', label: 'Core Framework'},
+    {id: 'ext', label: 'AI Module Extensions'},
+    {id: 'mod', label: 'Module Ontologies'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'core', ontology: 'abi', badge: false, label: 'Core Ontology Module', details: ['ontology/ontologies/', 'top-level/, mid-level/', 'domain-level/, application-level/']},
+    {id: 'B', group: 'ext', label: 'Claude Module'},
+    {id: 'C', group: 'ext', label: 'Gemini Module'},
+    {id: 'D', group: 'ext', label: 'Gemma Module'},
+    {id: 'E', group: 'ext', label: 'Qwen Module'},
+    {id: 'B1', group: 'mod', ontology: 'applications', badge: false, label: 'claude/ontologies/'},
+    {id: 'C1', group: 'mod', ontology: 'applications', badge: false, label: 'gemini/ontologies/'},
+    {id: 'D1', group: 'mod', ontology: 'applications', badge: false, label: 'gemma/ontologies/'},
+    {id: 'E1', group: 'mod', ontology: 'applications', badge: false, label: 'qwen/ontologies/'},
+  ]}
+  edges={['A -> B', 'A -> C', 'A -> D', 'A -> E', 'B -> B1', 'C -> C1', 'D -> D1', 'E -> E1']}
+/>
 
 ## Implementation in ABI
 
