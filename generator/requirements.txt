@@ -1,0 +1,7 @@
+# Pinned runtime dependencies of the ontology page generator.
+# Installed by scripts/generate.sh into .cache/pydeps (pip --target), so the
+# build never touches the system Python.
+rdflib==7.1.4
+pyparsing==3.2.3
+isodate==0.7.2; python_version < "3.11"
+PyYAML==6.0.2
