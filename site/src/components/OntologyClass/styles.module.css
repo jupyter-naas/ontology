@@ -1,0 +1,749 @@
+/*
+ * Class and property page template (#8). Look of docs.naas.ai's DocTitle /
+ * PageChrome (breadcrumb, H1 + subtitle, chips, reference box), restyled for
+ * Docusaurus. Only the tokens of site/src/css/tokens.css are used.
+ */
+
+.term {
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.muted {
+  color: hsl(var(--muted-foreground));
+}
+
+/* ===== Header: breadcrumb, H1, subtitle, chips ===== */
+
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.crumbs {
+  margin-bottom: 1rem;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.crumbs li {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.crumbs a {
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition: color 0.12s ease;
+}
+
+.crumbs a:hover {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.crumbs li[aria-current='page'] {
+  color: hsl(var(--foreground));
+}
+
+.crumbSep {
+  display: inline-flex;
+}
+
+.crumbSep svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+/* H1: text-2xl / sm:text-3xl, bold, tracking-tight (DocTitle.tsx) */
+.header .title {
+  margin-bottom: 0.5rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 2.25rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+/* Subtitle: text-lg leading-snug text-muted-foreground max-w-2xl */
+.header .subtitle {
+  max-width: 42rem;
+  margin: 0 0 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 1.125rem;
+  line-height: 1.375;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* .docs-chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chipOntology {
+  border-color: hsl(var(--primary) / 0.45);
+  background: hsl(var(--primary) / 0.1);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.chipWarning {
+  border-color: var(--callout-warning);
+  background: var(--callout-warning-soft);
+  color: hsl(var(--foreground));
+}
+
+.aliases {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+.aliasesLabel {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+/* ===== Metadata card (.docs-iface-avail / .docs-refbox) ===== */
+
+.card {
+  margin: 0 0 2rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.meta {
+  margin: 0;
+  padding: 6px 14px;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.metaRow:last-child {
+  border-bottom: 0;
+}
+
+.metaRow dt {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.metaRow dd {
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--foreground));
+}
+
+.iriRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Higher specificity than `.markdown :not(pre) > code` (custom.css) */
+.card code.iri {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--foreground));
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.module {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.copyButton:hover {
+  border-color: hsl(var(--primary) / 0.5);
+  color: hsl(var(--foreground));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 10px 14px;
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.4);
+}
+
+.term .actions a.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  color: var(--ifm-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.term .actions a.action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ===== Sections ===== */
+
+.section {
+  margin-top: 2.5rem;
+}
+
+/* Section headings: 24px, a step under docs.naas.ai prose H2 (30px), so the
+   H1 stays the largest heading of this dense reference page. */
+.term .section h2 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.term .section h3.subHeading {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.term .section h2 + h3.subHeading {
+  margin-top: 0;
+}
+
+.sectionLead {
+  margin-bottom: 0.5rem;
+}
+
+/* ===== Hierarchy (static list, default slot content) ===== */
+
+.hierarchySlot {
+  min-width: 0;
+}
+
+.hierarchy {
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--border));
+}
+
+.term .tree,
+.term .tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.term .tree ul {
+  margin-left: 7px;
+  padding-left: 14px;
+  border-left: 1px solid hsl(var(--border));
+}
+
+.term .tree li {
+  margin: 0;
+  padding: 3px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.term .tree a {
+  text-decoration: none;
+}
+
+.term .tree a:hover {
+  text-decoration: underline;
+}
+
+.treeSelf > span[aria-current] {
+  display: inline-block;
+  padding: 0 6px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.treeCount {
+  display: block;
+  margin: 2px 0 2px 21px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+@media (min-width: 769px) {
+  .term .tree ul.treeColumns {
+    columns: 2;
+    column-gap: 24px;
+  }
+
+  .term .tree ul.treeColumns li {
+    break-inside: avoid;
+  }
+}
+
+.alsoParents {
+  margin: 10px 0 0;
+}
+
+.term .hierarchy p.alsoParents {
+  font-size: 14px;
+}
+
+/* ===== Property table ===== */
+
+.propTableWrap {
+  margin-bottom: 1rem;
+}
+
+/* Overrides `.markdown table` (custom.css) */
+.term table.propTable {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.term .propTable th,
+.term .propTable td {
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid hsl(var(--border));
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.term .propTable thead th {
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.term .propTable thead th:first-child {
+  width: 36%;
+}
+
+.term .propTable thead th:last-child {
+  width: 44px;
+}
+
+.term .propTable tr {
+  border: 0;
+  background: transparent;
+}
+
+.term .propTable th.propName {
+  color: hsl(var(--foreground));
+  font-weight: 500;
+}
+
+/* Property names stand alone: no underline. Links inside Domain → Range
+   cells sit among text ("A or B"), so they keep the prose underline. */
+.term .propTable th.propName a {
+  text-decoration: none;
+}
+
+.term .propTable th.propName a:hover {
+  text-decoration: underline;
+}
+
+.term .propTable td.propSignature {
+  color: hsl(var(--muted-foreground));
+}
+
+.typeTag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 5px;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  vertical-align: 1px;
+}
+
+.cellLabel {
+  display: none;
+}
+
+.arrow {
+  color: hsl(var(--muted-foreground));
+}
+
+.kw {
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+
+.extRef {
+  color: hsl(var(--foreground));
+}
+
+.term .propTable td.propToggle {
+  padding: 4px 6px;
+  text-align: right;
+}
+
+.toggleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+
+.toggleButton:hover {
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.toggleButton svg {
+  transition: transform 0.15s ease;
+}
+
+.toggleButton[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.propItemOpen > tr:first-child > * {
+  border-bottom-color: transparent !important;
+}
+
+.term .propTable tr.propDetails td {
+  padding-top: 0;
+  background: hsl(var(--card) / 0.6);
+}
+
+.propDetails dl {
+  margin: 0;
+  padding: 10px 0 2px;
+}
+
+.propDetails dt {
+  color: hsl(var(--muted-foreground));
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.propDetails dd {
+  margin: 2px 0 10px;
+  color: hsl(var(--foreground));
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.propDetails dt ~ dt {
+  margin-top: 4px;
+}
+
+/* Mobile: one card per property */
+@media (max-width: 768px) {
+  .term table.propTable,
+  .term .propTable tbody,
+  .term .propTable tr,
+  .term .propTable th,
+  .term .propTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .term .propTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .term .propTable tbody.propItem {
+    position: relative;
+    margin-bottom: 8px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card) / 0.5);
+  }
+
+  .term .propTable th,
+  .term .propTable td {
+    border-bottom: 0;
+  }
+
+  .term .propTable th.propName {
+    padding: 10px 48px 4px 12px;
+  }
+
+  .term .propTable td.propSignature {
+    padding: 0 12px 10px;
+  }
+
+  .cellLabel {
+    display: block;
+    margin-bottom: 2px;
+    color: hsl(var(--muted-foreground));
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .term .propTable td.propToggle {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: auto;
+    padding: 0;
+  }
+
+  .term .propTable tr.propDetails[hidden] {
+    display: none;
+  }
+
+  .term .propTable tr.propDetails td {
+    border-top: 1px solid hsl(var(--border));
+    padding: 0 12px;
+  }
+
+  .metaRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .header .title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+/* Inherited properties: one collapsed group per ancestor */
+.inheritGroup {
+  margin-bottom: 8px;
+  border: 1px solid hsl(var(--border));
+}
+
+.inheritGroup > summary {
+  padding: 8px 12px;
+  color: hsl(var(--foreground));
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.inheritGroup > summary:hover {
+  background: hsl(var(--muted) / 0.5);
+}
+
+.inheritGroup[open] > summary {
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.count {
+  color: hsl(var(--muted-foreground));
+  font-weight: 400;
+}
+
+.term .inheritGroup p.inheritNote {
+  margin: 8px 12px;
+  font-size: 13px;
+}
+
+.inheritGroup .propTableWrap {
+  margin: 0 12px 12px;
+}
+
+/* ===== Lists of links, axioms, notes ===== */
+
+.term ul.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 2px 24px;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.term ul.linkGrid li {
+  margin: 0;
+  padding: 3px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.term ul.linkGrid a {
+  text-decoration: none;
+}
+
+.term ul.linkGrid a:hover {
+  text-decoration: underline;
+}
+
+.term ul.axioms li {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+}
+
+.signature > dl {
+  margin: 0;
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.signature dt,
+.notes dt {
+  color: hsl(var(--muted-foreground));
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.signature dd {
+  margin: 4px 0 0;
+  color: hsl(var(--foreground));
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.signatureArrow {
+  display: flex;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 20px;
+}
+
+.notes {
+  margin: 0;
+}
+
+.notes > div {
+  margin-bottom: 1rem;
+  padding-left: 12px;
+  border-left: 2px solid hsl(var(--border));
+}
+
+.notes dd {
+  margin: 4px 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  font-size: 14px !important;
+}
+
+.usageExamples {
+  margin-bottom: 1rem;
+}
+
+.term ul.usageExamples li {
+  font-size: 15px;
+}
+
+.term p.more {
+  margin-top: 0.5rem;
+  font-size: 14px;
+}
+
+.term ul.docLinks li {
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .signatureArrow {
+    display: none !important;
+  }
+}
