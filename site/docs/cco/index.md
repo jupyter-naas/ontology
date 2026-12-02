@@ -4,6 +4,8 @@ sidebar_label: CCO Overview
 sidebar_position: 1
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Common Core Ontologies (CCO)
 
 The **Common Core Ontologies (CCO)** extend BFO with mid-level concepts that are common across many domains. The Naas Ontology incorporates and extends CCO with AI-specific concepts.
@@ -12,37 +14,23 @@ The **Common Core Ontologies (CCO)** extend BFO with mid-level concepts that are
 
 CCO provides systematic extensions of BFO with practical, reusable concepts:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Foundation"
-        BFO[BFO Foundation]
-    end
-    
-    subgraph "Common Core Ontologies"
-        CCO[CCO Framework]
-        Agent[Agent Ontology<br/>Agents & Organizations]
-        Event[Event Ontology<br/>Acts & Processes]
-        Quality[Quality Ontology<br/>Measurements & Units]
-        Artifact[Artifact Ontology<br/>Systems & Components]
-        Info[Information Ontology<br/>Documents & Data]
-    end
-    
-    BFO --> CCO
-    CCO --> Agent
-    CCO --> Event
-    CCO --> Quality
-    CCO --> Artifact
-    CCO --> Info
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class BFO userExp
-    class CCO,Agent,Event platform
-    class Quality,Artifact,Info aiEngine
-```
+<OntologyGraph
+  title="CCO modules on top of BFO"
+  groups={[
+    {id: 'f', label: 'Foundation'},
+    {id: 'cco', label: 'Common Core Ontologies'},
+  ]}
+  nodes={[
+    {id: 'BFO', group: 'f', ontology: 'bfo', url: '/bfo', label: 'BFO Foundation'},
+    {id: 'CCO', group: 'cco', ontology: 'cco', label: 'CCO Framework'},
+    {id: 'Agent', group: 'cco', ontology: 'cco', label: 'Agent Ontology', details: ['Agents & Organizations']},
+    {id: 'Event', group: 'cco', ontology: 'cco', label: 'Event Ontology', details: ['Acts & Processes']},
+    {id: 'Quality', group: 'cco', ontology: 'cco', label: 'Quality Ontology', details: ['Measurements & Units']},
+    {id: 'Artifact', group: 'cco', ontology: 'cco', label: 'Artifact Ontology', details: ['Systems & Components']},
+    {id: 'Info', group: 'cco', ontology: 'cco', label: 'Information Ontology', details: ['Documents & Data']},
+  ]}
+  edges={['BFO -> CCO', 'CCO -> Agent', 'CCO -> Event', 'CCO -> Quality', 'CCO -> Artifact', 'CCO -> Info']}
+/>
 
 ## Core CCO Concepts
 

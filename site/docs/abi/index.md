@@ -4,6 +4,8 @@ sidebar_label: ABI Overview
 sidebar_position: 1
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Agentic Brain Infrastructure (ABI)
 
 **ABI** provides AI-specific ontological concepts that extend BFO and CCO for artificial intelligence systems, agents, and workflows.
@@ -12,47 +14,30 @@ sidebar_position: 1
 
 ABI extends the ontological hierarchy with AI-focused concepts:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Foundation Layers"
-        BFO[BFO Foundation]
-        CCO[CCO Mid-Level]
-    end
-    
-    subgraph "ABI AI Extensions"
-        ABI[ABI Framework]
-        Agent[AI Agent Concepts]
-        Workflow[Workflow & Process]
-        Trigger[Event & Trigger]
-        Event[AI Event Handling]
-    end
-    
-    subgraph "Implementation"
-        System[AI Systems]
-        Routing[Process-Centric Routing]
-        Knowledge[Knowledge Graphs]
-    end
-    
-    BFO --> CCO
-    CCO --> ABI
-    ABI --> Agent
-    ABI --> Workflow
-    ABI --> Trigger
-    ABI --> Event
-    
-    Agent --> System
-    Workflow --> Routing
-    Event --> Knowledge
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class BFO,CCO userExp
-    class ABI,Agent,Workflow,Trigger,Event platform
-    class System,Routing,Knowledge aiEngine
-```
+<OntologyGraph
+  title="ABI extensions on top of BFO and CCO"
+  groups={[
+    {id: 'f', label: 'Foundation Layers'},
+    {id: 'abi', label: 'ABI AI Extensions'},
+    {id: 'impl', label: 'Implementation'},
+  ]}
+  nodes={[
+    {id: 'BFO', group: 'f', ontology: 'bfo', url: '/bfo', label: 'BFO Foundation'},
+    {id: 'CCO', group: 'f', ontology: 'cco', url: '/cco', label: 'CCO Mid-Level'},
+    {id: 'ABI', group: 'abi', ontology: 'abi', label: 'ABI Framework'},
+    {id: 'Agent', group: 'abi', ontology: 'abi', label: 'AI Agent Concepts'},
+    {id: 'Workflow', group: 'abi', ontology: 'abi', label: 'Workflow & Process'},
+    {id: 'Trigger', group: 'abi', ontology: 'abi', label: 'Event & Trigger'},
+    {id: 'Event', group: 'abi', ontology: 'abi', label: 'AI Event Handling'},
+    {id: 'System', group: 'impl', label: 'AI Systems'},
+    {id: 'Routing', group: 'impl', url: '/ontology-essentials/process-routing', label: 'Process-Centric Routing'},
+    {id: 'Knowledge', group: 'impl', label: 'Knowledge Graphs'},
+  ]}
+  edges={[
+    'BFO -> CCO', 'CCO -> ABI', 'ABI -> Agent', 'ABI -> Workflow', 'ABI -> Trigger', 'ABI -> Event',
+    'Agent -> System', 'Workflow -> Routing', 'Event -> Knowledge',
+  ]}
+/>
 
 ## Domain-Level Ontologies
 
