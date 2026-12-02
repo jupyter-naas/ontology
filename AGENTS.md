@@ -14,6 +14,7 @@ ontology/
 ├── package-lock.json            # root lockfile (no dependencies; needed by `npm ci`)
 ├── .nvmrc                       # Node version (20)
 ├── docker-compose.yaml          # optional containerised dev server
+├── adr/                         # architecture decision records (0001 from #3)
 ├── .github/
 │   ├── workflows/ci.yml         # PR build check (npm ci + npm run build)
 │   └── pull_request_template.md
