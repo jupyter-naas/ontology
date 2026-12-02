@@ -14,6 +14,12 @@ const image = "img/og.png";
 // themeConfig.metadata: tags shared by every page. Pages can override them
 // (e.g. og:type) with a <head> block.
 const metadata = [
+  // Fallback for pages without their own description (e.g. /search).
+  {
+    name: "description",
+    content:
+      "Search and browse the Naas Ontology: BFO, CCO, ABI and application classes and properties, with definitions, hierarchy and IRIs.",
+  },
   {property: "og:site_name", content: "Naas"},
   {property: "og:type", content: "website"},
   {property: "og:locale", content: "en_US"},
