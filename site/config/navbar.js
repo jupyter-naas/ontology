@@ -2,7 +2,6 @@
 // Top navigation bar (themeConfig.navbar).
 
 const navbar = {
-  style: "dark",
   title: "",
   // For the scrollbar to be sticky or hide while scrolled down
   // hideOnScroll: true,
