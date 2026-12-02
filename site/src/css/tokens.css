@@ -1,0 +1,114 @@
+/**
+ * Naas design tokens, shared look with docs.naas.ai.
+ *
+ * Copied (not imported) from:
+ *   repo:   jupyter-naas/zen (private)
+ *   path:   src/external/naasai/apps/naas_docs/src/index.css
+ *   commit: 0ea5a06e6f4a05563403dea362439e4e5d8314a3
+ * See adr/0001-ontology-site-architecture.md, decision D8 and open question Q5.
+ *
+ * Only the design tokens are copied: colors (HSL triplets, used as
+ * `hsl(var(--token))`), radius, code-block and callout colors. Values are kept
+ * byte-identical to the source so the two files can be diffed when the source
+ * changes. Marketing-only tokens (gradients, glass, shadows, interface bar) are
+ * left out. To update: copy the new values, then bump the commit SHA above.
+ *
+ * Selectors are the same as the source: dark is the default on :root, light is
+ * :root[data-theme="light"] (Docusaurus sets data-theme on <html>).
+ * The mapping onto Docusaurus/Infima `--ifm-*` variables lives in custom.css.
+ */
+
+:root {
+  color-scheme: dark;
+  --background: 240 4% 11%;
+  --foreground: 0 0% 98%;
+
+  --card: 240 4% 13%;
+  --card-foreground: 0 0% 98%;
+
+  --popover: 240 4% 9%;
+  --popover-foreground: 0 0% 98%;
+
+  --primary: 148 67% 57%;
+  --primary-foreground: 0 0% 0%;
+  --primary-glow: 148 67% 67%;
+
+  --secondary: 148 67% 45%;
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 65%;
+
+  --accent: 148 67% 57%;
+  --accent-foreground: 0 0% 0%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --ring: 148 67% 57%;
+
+  --radius: 0rem;
+
+  --iface-beta: #fbbf24;
+  --iface-beta-soft: rgba(251, 191, 36, 0.14);
+  --iface-ok-soft: rgba(52, 211, 153, 0.12);
+
+  /* Code blocks stay dark in both themes, under the github-dark highlight colors. */
+  --code-bg: #0f0f12;
+  --code-head: #151519;
+  --code-border: #27272c;
+  --code-fg: #e4e4e7;
+  --code-muted: #a1a1aa;
+
+  --callout-info: #60a5fa;
+  --callout-info-soft: rgba(96, 165, 250, 0.1);
+  --callout-warning: #fb923c;
+  --callout-warning-soft: rgba(251, 146, 60, 0.1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 240 10% 4%;
+
+  --card: 0 0% 98%;
+  --card-foreground: 240 10% 4%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+
+  --primary: 161 94% 30%;
+  --primary-foreground: 0 0% 100%;
+  --primary-glow: 161 94% 36%;
+
+  --secondary: 163 94% 24%;
+  --secondary-foreground: 0 0% 100%;
+
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 5% 34%;
+
+  --accent: 161 94% 30%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 347 77% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 240 7% 91%;
+  --input: 240 7% 91%;
+  --ring: 161 94% 30%;
+
+  --iface-beta: #b45309;
+  --iface-beta-soft: rgba(180, 83, 9, 0.1);
+  --iface-ok-soft: rgba(5, 150, 105, 0.1);
+
+  --code-bg: #18181b;
+  --code-head: #202024;
+  --code-border: #2c2c31;
+
+  --callout-info: #2563eb;
+  --callout-info-soft: rgba(37, 99, 235, 0.06);
+  --callout-warning: #c2410c;
+  --callout-warning-soft: rgba(194, 65, 12, 0.07);
+}
