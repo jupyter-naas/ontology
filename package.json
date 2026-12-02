@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "Naas Ontology",
   "scripts": {
-    "build": "cd site && npm ci && npm run build && cd .. && cp -r site/build ./build",
-    "start": "cd site && npm start",
+    "build": "npm run test:generator && npm run generate && cd site && npm ci && npm run build && cd .. && rm -rf build && cp -r site/build ./build",
+    "generate": "bash scripts/generate.sh",
+    "test:generator": "python3 -m unittest discover -s generator/tests",
+    "start": "npm run generate && cd site && npm start",
     "serve": "cd site && npm run serve"
   },
   "repository": {
