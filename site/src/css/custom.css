@@ -196,16 +196,17 @@ body {
   line-height: 1.4;
 }
 
+/* `html` prefix: outranks Docusaurus' own (max-width: 576px) heading sizes */
 @media (max-width: 767px) {
-  .markdown h1,
-  .markdown h1:first-child,
-  .markdown h2 {
+  html .markdown h1,
+  html .markdown h1:first-child,
+  html .markdown h2 {
     --ifm-h1-font-size: 1.5rem;
     --ifm-h2-font-size: 1.5rem;
     line-height: 2rem;
   }
 
-  .markdown h3 {
+  html .markdown h3 {
     --ifm-h3-font-size: 1.25rem;
     line-height: 1.75rem;
   }
@@ -400,14 +401,16 @@ pre code {
   border-bottom: 1px solid hsl(var(--border));
 }
 
+/* navbar.style is "dark" (site/config/navbar.js), so the navbar stays dark in
+   the light theme: keep the dark-theme primary there, for contrast. */
+html:root[data-theme="light"] .navbar--dark {
+  --ifm-color-primary: hsl(148 67% 57%);
+}
+
 /* navbar.style is "dark" (site/config/navbar.js): in the dark theme, match the
    page background like docs.naas.ai. */
 :root[data-theme="dark"] .navbar--dark {
   --ifm-navbar-background-color: hsl(var(--background));
-}
-
-.navbar-sidebar {
-  background-color: hsl(var(--background));
 }
 
 .footer {
