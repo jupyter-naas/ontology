@@ -18,7 +18,9 @@ ontology/
 ├── .github/
 │   ├── workflows/ci.yml         # PR build check (npm ci + npm run build)
 │   └── pull_request_template.md
-├── scripts/                     # maintenance scripts (sync-abi-docs.sh is legacy, see #4)
+├── abi.lock                     # pinned jupyter-naas/abi tag + SHA used by the generator
+├── generator/                   # Python generator: abi .ttl files -> MDX pages + JSON (see generator/README.md)
+├── scripts/                     # build helpers (generate.sh runs the generator)
 └── site/                        # Docusaurus 3 application
     ├── docusaurus.config.js     # aggregator only: imports site/config/* modules
     ├── config/                  # one module per concern (see table below)
@@ -29,7 +31,7 @@ ontology/
     └── docs/                    # Markdown content
         ├── ontology-essentials/ # hand-written framework docs
         ├── design-patterns/  guides/  reference/
-        └── abi/  bfo/  cco/  applications/   # generated ontology pages (see rules)
+        └── abi/  bfo/  cco/  applications/   # generated at build time, git-ignored (only index.md + _category_.json are tracked)
 ```
 
 ### `site/config/` modules
@@ -103,9 +105,11 @@ colliding:
      fixes, prose, "related" blocks), as described in each brief.
 3. **Lockfiles** (`package-lock.json`, `site/package-lock.json`): rebase on
    the epic branch, then re-run `npm install`. Never hand-merge them.
-4. **Generated docs.** After #4 lands, generated docs
-   (`site/docs/{abi,bfo,cco,applications}/**`) are build output and are never
-   committed.
+4. **Generated docs.** Since #4, generated docs
+   (`site/docs/{abi,bfo,cco,applications}/**`, except each folder's `index.md`
+   and `_category_.json`) and `site/src/data/ontology/**` are build output,
+   git-ignored, and never committed. Run `npm run generate` to produce them
+   locally.
 5. **Config.** `site/docusaurus.config.js` is only an aggregator (since #2).
    Each concern lives in its own `site/config/*.js` module, owned by one
    issue.
