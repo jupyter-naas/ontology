@@ -24,12 +24,14 @@ Other pages are returned unchanged.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 MAPPING = Path(__file__).resolve().parent.parent / "site" / "src" / "components" / "RelatedDocs" / "mapping.json"
 TOC = "export const toc = tocFor(data);"
+TOC_RE = re.compile(r"export const toc = (\[\.\.\.)?tocFor\(data\)")
 TAG = "<OntologyClass data={data}"
 
 
@@ -47,8 +49,12 @@ def wire(page: str, iri: str, mapping: dict[str, Any] | None = None) -> str:
     docs = docs_for_term(iri, mapping)
     if not docs:
         return page
-    if TOC not in page or TAG not in page:
+    toc = TOC_RE.search(page)
+    if toc is None or TAG not in page:
         raise ValueError(f"term page of {iri} has no `{TOC}` or `{TAG}` to wire docs.naas.ai links into")
     export = "export const relatedDocs = " + json.dumps(docs, ensure_ascii=False, separators=(",", ":")) + ";"
-    page = page.replace(TOC, export + "\n\nexport const toc = tocFor(data, {relatedDocs});", 1)
+    # The toc is either the template's `tocFor(data);` or, after #15's enrich
+    # hook, `[...tocFor(data), ...extra sections];`.
+    wired = export + "\n\nexport const toc = " + (toc.group(1) or "") + "tocFor(data, {relatedDocs})"
+    page = page[: toc.start()] + wired + page[toc.end() :]
     return page.replace(TAG, TAG + " relatedDocs={relatedDocs}", 1)

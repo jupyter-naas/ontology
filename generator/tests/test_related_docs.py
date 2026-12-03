@@ -72,6 +72,18 @@ class TestWire(unittest.TestCase):
         self.assertLess(out.index("export const relatedDocs"), out.index("export const toc"))
         self.assertIn(";\n\nexport const toc", out)
 
+    def test_page_with_enriched_toc_is_wired(self) -> None:
+        # #15's enrich hook runs first and turns the toc into an array spread.
+        enriched = PAGE.replace(
+            "export const toc = tocFor(data);",
+            'export const toc = [...tocFor(data), {"value": "Used in ABI", "id": "used-in-abi", "level": 2}];',
+        )
+        out = related_docs.wire(enriched, "ex:X", MAPPING)
+        self.assertIn('export const toc = [...tocFor(data, {relatedDocs}), {"value": "Used in ABI"', out)
+        self.assertIn("<OntologyClass data={data} relatedDocs={relatedDocs}", out)
+        self.assertLess(out.index("export const relatedDocs"), out.index("export const toc"))
+        self.assertIn(";\n\nexport const toc", out)
+
     def test_term_without_links_is_unchanged(self) -> None:
         self.assertEqual(related_docs.wire(PAGE, "ex:Y", MAPPING), PAGE)
 
