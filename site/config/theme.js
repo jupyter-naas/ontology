@@ -4,16 +4,18 @@
 
 // Self-hosted fonts (@fontsource, `font-display: swap`): no request to Google
 // Fonts. Inter for text, JetBrains Mono for code, Comfortaa for the wordmark.
-// Each file declares every subset with a `unicode-range`, so browsers only
-// download the subsets a page uses.
+// Only the `latin` subset is imported (#17): the all-subsets files declare ~40
+// @font-face rules, and webpack inlined every subset file under 10 KB as
+// base64, which made the render-blocking stylesheet ~345 KB gzipped. Characters
+// outside Latin-1 fall back to the next font of the stack.
 const fontFiles = [
-  "@fontsource/inter/400.css",
-  "@fontsource/inter/500.css",
-  "@fontsource/inter/600.css",
-  "@fontsource/inter/700.css",
-  "@fontsource/jetbrains-mono/400.css",
-  "@fontsource/jetbrains-mono/500.css",
-  "@fontsource/comfortaa/700.css",
+  "@fontsource/inter/latin-400.css",
+  "@fontsource/inter/latin-500.css",
+  "@fontsource/inter/latin-600.css",
+  "@fontsource/inter/latin-700.css",
+  "@fontsource/jetbrains-mono/latin-400.css",
+  "@fontsource/jetbrains-mono/latin-500.css",
+  "@fontsource/comfortaa/latin-700.css",
 ];
 
 /** Passed to the classic preset as `theme`. */
@@ -56,16 +58,13 @@ const naasCodeTheme = (backgroundColor) => ({
 const prism = {
   theme: naasCodeTheme("#18181b"), // light theme --code-bg
   darkTheme: naasCodeTheme("#0f0f12"), // dark theme --code-bg
+  // Only languages the docs use that prism-react-renderer doesn't bundle
+  // (it already has JSON, Python, YAML, JSX...). Each extra grammar is loaded
+  // and registered in main.js on every page load (issue #17): bash,
+  // PowerShell, Java and C# were never used.
   additionalLanguages: [
     "turtle", // RDF Turtle format for ontologies
     "sparql", // SPARQL query language
-    "bash", // Shell scripts
-    "powershell", // PowerShell for Windows users
-    "python", // Python for ontology processing
-    "java", // Java for ontology tools
-    "csharp", // C# for .NET ontology applications
-    "yaml", // YAML for configuration files
-    "json", // JSON for data
   ],
   magicComments: [
     {

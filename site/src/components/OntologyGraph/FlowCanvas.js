@@ -240,6 +240,24 @@ export default function FlowCanvas({graph, title, onReady, onHeight}) {
     if (width) onHeight?.(wanted);
   }, [width, wanted, onHeight]);
 
+  // The canvas is aria-hidden (the static list in index.js is the accessible
+  // version), so nothing in it may take keyboard focus. React Flow's zoom
+  // controls and attribution link are focusable by default: take them out of
+  // the tab order, including when React Flow re-renders them.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof MutationObserver === 'undefined') return undefined;
+    const unfocus = () => {
+      for (const n of el.querySelectorAll('a[href], button, [tabindex]')) {
+        if (n.getAttribute('tabindex') !== '-1') n.setAttribute('tabindex', '-1');
+      }
+    };
+    unfocus();
+    const observer = new MutationObserver(unfocus);
+    observer.observe(el, {childList: true, subtree: true, attributes: true, attributeFilter: ['tabindex']});
+    return () => observer.disconnect();
+  }, []);
+
   const fitZoom = Math.min(widthZoom, height ? height / (bounds.height * pad) : 1);
   // Large diagram: many nodes, or too small to read once fitted.
   const large = graph.nodes.length >= LARGE || fitZoom < 0.7;

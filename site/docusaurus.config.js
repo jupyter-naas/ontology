@@ -11,6 +11,7 @@ const routing = require("./config/routing");
 const build = require("./config/build");
 const markdown = require("./config/markdown");
 const search = require("./config/search");
+const futureConfig = require("./config/future");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -54,7 +55,9 @@ const config = {
 
   themes: markdown.themes,
 
-  plugins: [...search.plugins],
+  plugins: [...search.plugins, ...futureConfig.plugins],
+
+  future: futureConfig.future,
 
   markdown: markdown.markdown,
 
