@@ -747,3 +747,8 @@
     display: none !important;
   }
 }
+
+.term .tree li.treeMore {
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+}

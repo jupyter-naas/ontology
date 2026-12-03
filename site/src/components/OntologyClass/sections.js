@@ -7,12 +7,16 @@
 
 const isEmpty = (list) => !list || list.length === 0;
 
+/** Key of a `{label, url, iri?}` link, for React lists. */
+export const refKey = (ref) => (ref ? ref.url || ref.iri || ref.label : '');
+
 export function directProperties(data) {
-  return (data.properties || []).filter((p) => !p.inherited_from);
+  return data.properties || [];
 }
 
-export function inheritedProperties(data) {
-  return (data.properties || []).filter((p) => p.inherited_from);
+/** `[{owner, rows: [{label, url, range}], total}]`, closest ancestor first. */
+export function inheritedGroups(data) {
+  return data.inherited || [];
 }
 
 export function hasHierarchy(data) {
@@ -43,7 +47,7 @@ export function sectionsFor(data, options = {}) {
 
   if (isClass) {
     const direct = directProperties(data);
-    const inherited = inheritedProperties(data);
+    const inherited = inheritedGroups(data);
     const rangeOf = data.range_of || [];
     add(direct.length || inherited.length || rangeOf.length, 'properties', 'Properties');
     add(direct.length, 'declared-properties', 'Declared on this class', 3);

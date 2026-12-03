@@ -10,7 +10,7 @@ import PropertyTable from './PropertyTable';
 import {Expr, ExprList, RefList, TermRef, upperFirst} from './Expr';
 import {ChevronRight, Download, ExternalLink, FileCode} from './Icons';
 import {examplesFor} from './examples';
-import {directProperties, inheritedProperties, sectionsFor} from './sections';
+import {directProperties, inheritedGroups, refKey, sectionsFor} from './sections';
 import styles from './styles.module.css';
 
 export {tocFor, sectionsFor} from './sections';
@@ -38,7 +38,7 @@ const isUrl = (text) => /^https?:\/\/\S+$/.test(text);
 function Breadcrumb({data, title}) {
   const crumbs = [
     {label: data.ontology_title, url: `/${data.ontology}`, key: 'ontology'},
-    ...(data.breadcrumb || []).map((r) => ({label: upperFirst(r.label), url: r.url, key: r.iri, iri: r.iri})),
+    ...(data.breadcrumb || []).map((r) => ({label: upperFirst(r.label), url: r.url, key: refKey(r), iri: r.iri})),
   ];
   return (
     <nav aria-label="Breadcrumb" className={styles.crumbs}>
@@ -148,8 +148,8 @@ function MetadataCard({data}) {
           <Download />
           Download .ttl
         </a>
-        {data.source && data.source.url ? (
-          <a className={styles.action} href={data.source.url} target="_blank" rel="noopener noreferrer">
+        {data.source_url ? (
+          <a className={styles.action} href={data.source_url} target="_blank" rel="noopener noreferrer">
             <FileCode />
             View source
           </a>
@@ -184,7 +184,7 @@ function LinkGrid({refs}) {
   return (
     <ul className={styles.linkGrid}>
       {refs.map((r) => (
-        <li key={r.iri}>
+        <li key={refKey(r)}>
           <TermRef term={r} />
         </li>
       ))}
@@ -192,38 +192,36 @@ function LinkGrid({refs}) {
   );
 }
 
-/** Inherited properties grouped by the ancestor that declares them, closest first. */
+/**
+ * Inherited properties, one collapsed group per ancestor (closest first).
+ * Groups are capped by the generator; the full list is on the ancestor's page.
+ */
 function InheritedGroups({data}) {
-  const rows = inheritedProperties(data);
-  const groups = new Map();
-  rows.forEach((row) => {
-    const key = row.inherited_from.iri;
-    if (!groups.has(key)) groups.set(key, {owner: row.inherited_from, rows: []});
-    groups.get(key).rows.push(row);
+  return inheritedGroups(data).map(({owner, rows, total}) => {
+    const tableRows = rows.map((row) => ({
+      property: {label: row.label, url: row.url, iri: row.iri},
+      domain: [{type: 'ref', ...owner}],
+      range: row.range,
+    }));
+    const count = total || rows.length;
+    return (
+      <details key={refKey(owner)} className={styles.inheritGroup}>
+        <summary>
+          From {upperFirst(owner.label)} <span className={styles.count}>({count})</span>
+        </summary>
+        <p className={styles.inheritNote}>
+          {count > rows.length ? `${rows.length} of ${count} properties declared on ` : 'Declared on '}
+          <TermRef term={owner} />
+          {count > rows.length ? ', where all of them are listed.' : '.'}
+        </p>
+        <PropertyTable
+          rows={tableRows}
+          idPrefix={`inherited-${refKey(owner).split(/[/#]/).pop()}`}
+          caption={`Properties inherited from ${owner.label}`}
+        />
+      </details>
+    );
   });
-  const chain = (data.breadcrumb || []).map((r) => r.iri).reverse();
-  const rank = (iri) => {
-    const i = chain.indexOf(iri);
-    return i === -1 ? chain.length : i;
-  };
-  const ordered = [...groups.values()].sort(
-    (a, b) => rank(a.owner.iri) - rank(b.owner.iri) || a.owner.label.localeCompare(b.owner.label),
-  );
-  return ordered.map(({owner, rows: ownerRows}) => (
-    <details key={owner.iri} className={styles.inheritGroup}>
-      <summary>
-        From {upperFirst(owner.label)} <span className={styles.count}>({ownerRows.length})</span>
-      </summary>
-      <p className={styles.inheritNote}>
-        Declared on <TermRef term={owner} />.
-      </p>
-      <PropertyTable
-        rows={ownerRows}
-        idPrefix={`inherited-${(owner.url || owner.iri).split(/[/#]/).pop()}`}
-        caption={`Properties inherited from ${owner.label}`}
-      />
-    </details>
-  ));
 }
 
 function NotesList({data}) {
@@ -312,6 +310,9 @@ export default function OntologyClass({data, renderHierarchy, relatedDocs = []})
             <>
               <SubHeading id="range-of">Used as the range of</SubHeading>
               <LinkGrid refs={data.range_of} />
+              {data.range_of_total > data.range_of.length ? (
+                <p className={styles.more}>And {data.range_of_total - data.range_of.length} more.</p>
+              ) : null}
             </>
           ) : null}
         </Section>

@@ -1,5 +1,6 @@
 import React from 'react';
 import {TermRef, RefList, upperFirst} from './Expr';
+import {refKey} from './sections';
 import styles from './styles.module.css';
 
 /**
@@ -14,8 +15,9 @@ import styles from './styles.module.css';
 export default function HierarchyList({data}) {
   const chain = data.breadcrumb || [];
   const children = data.children || [];
+  const total = data.children_total || children.length;
   const otherParents = (data.parents || []).filter(
-    (p) => !data.primary_parent || p.iri !== data.primary_parent.iri,
+    (p) => !data.primary_parent || refKey(p) !== refKey(data.primary_parent),
   );
   const childWord = data.kind === 'class' ? 'subclass' : 'subproperty';
   const childPlural = data.kind === 'class' ? 'subclasses' : 'subproperties';
@@ -26,14 +28,19 @@ export default function HierarchyList({data}) {
       {children.length > 0 ? (
         <>
           <span className={styles.treeCount}>
-            {children.length} direct {children.length === 1 ? childWord : childPlural}
+            {total} direct {total === 1 ? childWord : childPlural}
           </span>
           <ul className={children.length > 12 ? styles.treeColumns : undefined}>
             {children.map((child) => (
-              <li key={child.iri}>
+              <li key={refKey(child)}>
                 <TermRef term={child} />
               </li>
             ))}
+            {total > children.length ? (
+              <li className={styles.treeMore}>
+                and {total - children.length} more (see the sidebar)
+              </li>
+            ) : null}
           </ul>
         </>
       ) : null}
@@ -43,7 +50,7 @@ export default function HierarchyList({data}) {
   // Nest from the innermost ancestor outwards.
   const tree = chain.reduceRight(
     (inner, ancestor) => (
-      <li key={ancestor.iri}>
+      <li key={refKey(ancestor)}>
         <TermRef term={ancestor} />
         <ul>{inner}</ul>
       </li>

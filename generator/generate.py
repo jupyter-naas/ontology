@@ -801,7 +801,7 @@ def generate(site: Site, docs_dir: Path, data_dir: Path) -> dict[str, dict[str, 
 
     def emit(term: Term, directory: Path, position: int) -> None:
         data = all_data[term.iri]
-        term_page.enrich(builder, term, data)
+        term_page.write_page_data(builder, term, data, data_dir)
         stats[term.ontology.key][term.kind] += 1
         index[str(term.iri)] = {
             "ontology": term.ontology.key,

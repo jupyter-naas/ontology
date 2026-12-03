@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import clsx from 'clsx';
 import {ExprList, RefList, TermRef} from './Expr';
 import {ChevronDown} from './Icons';
+import {refKey} from './sections';
 import styles from './styles.module.css';
 
 function hasDetails(row) {
@@ -34,7 +35,9 @@ function PropertyRow({row, id}) {
               {' → '}
             </span>
             <span className={styles.srOnly}> to </span>
-            {row.range && row.range.length ? (
+            {typeof row.range === 'string' && row.range ? (
+              row.range
+            ) : row.range && row.range.length ? (
               <ExprList exprs={row.range} />
             ) : (
               <span className={styles.muted}>any</span>
@@ -110,7 +113,7 @@ export default function PropertyTable({rows, idPrefix, caption}) {
         </thead>
         {rows.map((row, index) => {
           const id = rowId(idPrefix, row, index);
-          return <PropertyRow key={row.property.iri} row={row} id={id} />;
+          return <PropertyRow key={refKey(row.property)} row={row} id={id} />;
         })}
       </table>
     </div>

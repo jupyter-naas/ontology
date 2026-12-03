@@ -1,13 +1,14 @@
 # `<OntologyClass>`
 
 Page body of every generated class and property page (`/{ontology}/{slug}`),
-issue #8. It is fed by the generator's per-term JSON
-(`site/src/data/ontology/{ontology}/{slug}.json`, schema in
-`generator/README.md`, extra fields in `generator/templates/README.md`).
+issue #8. It is fed by the generator's lean page view model
+(`site/src/data/ontology/_pages/{ontology}/{slug}.json`, schema in
+`generator/templates/README.md`), not by the full per-term JSON: the full
+files are too big to bundle into 3,500 pages.
 
 ```mdx
 import OntologyClass, {tocFor} from "@site/src/components/OntologyClass";
-import data from "@site/src/data/ontology/cco/information-content-entity.json";
+import data from "@site/src/data/ontology/_pages/cco/information-content-entity.json";
 
 export const toc = tocFor(data);
 
@@ -31,7 +32,8 @@ write it by hand.
    source" (the `.ttl` file in jupyter-naas/abi).
 3. **Hierarchy**: slot, see below.
 4. **Properties** (classes): declared on this class; inherited, one collapsed
-   group per ancestor (closest first); "Used as the range of".
+   group per ancestor (closest first, capped, with a link to the ancestor's
+   page for the full list); "Used as the range of".
    **Domain and range** (properties).
 5. **Logical axioms** (classes): equivalent classes, restrictions, disjoint
    classes.
@@ -63,8 +65,11 @@ Range) with an expandable details row (definition, inverse, examples). At
 
 - Rendered inside `<section aria-labelledby="hierarchy">`, under the
   "Hierarchy" H2, in `<div data-slot="hierarchy">`.
-- `data` is the term JSON (`breadcrumb`, `parents`, `primary_parent`,
-  `children` give ancestors and direct subclasses/subproperties).
+- `data` is the page view model (`breadcrumb`, `parents`, `primary_parent`,
+  `children` + `children_total` give ancestors and direct
+  subclasses/subproperties, as `{label, url}` links). A graph that needs
+  more (e.g. definitions on hover) should import its own lean data rather
+  than the full per-term JSON, to keep the build within the default heap.
 - `fallback` is the default content: `<HierarchyList data={data} />`, a static
   nested list (primary-parent chain › term › direct children, plus "Also a
   direct subclass of …" for other parents), rendered at build time with
