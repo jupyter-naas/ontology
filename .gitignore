@@ -121,3 +121,11 @@ Thumbs.db
 # Generator caches: abi checkout (.cache/abi) and Python deps (.cache/pydeps)
 /.cache/
 __pycache__/
+
+# llms.txt, llms-full.txt and the per-term .md pages (generator/llms.py, #12): build output
+/site/static/llms.txt
+/site/static/llms-full.txt
+/site/static/abi/
+/site/static/bfo/
+/site/static/cco/
+/site/static/applications/
