@@ -1,16 +1,42 @@
+// postBuild plugin: pushes the docs to the Algolia index used by DocSearch.
+//
+// It needs the Algolia *admin* key, read from the `adminApiKey` option
+// (site/config/search.js passes process.env.ALGOLIA_ADMIN_API_KEY). Without
+// it, the plugin logs "Skipping Algolia indexing" and does nothing: local
+// builds, CI and Cloudflare preview builds don't touch the search index.
+// Only the production build sets the key, as a Cloudflare Pages secret.
+// `.env` files are not read: export the variable in the shell if you really
+// mean to overwrite the production index from your machine.
+// ALGOLIA_DRY_RUN=1 builds the records and prints a summary without pushing.
 const algoliasearch = require('algoliasearch');
 const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 
-// Load environment variables
-require('dotenv').config();
+// Removes MDX `{...}` expressions (props, JS, comments), braces balanced.
+function stripExpressions(text) {
+  let out = '';
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === '{') depth++;
+    else if (ch === '}' && depth > 0) depth--;
+    else if (depth === 0) out += ch;
+  }
+  return out;
+}
 
-// Function to extract text content from markdown
+// Plain text of a Markdown/MDX body, for the record's `content`.
 function extractContent(markdown) {
-  return markdown
-    .replace(/```[\s\S]*?```/g, '') // Remove code blocks
-    .replace(/`[^`]*`/g, '') // Remove inline code
+  return stripExpressions(
+    markdown
+      .replace(/^\s*(import|export)\s[^\n]*$/gm, '') // MDX import/export lines
+      .replace(/```[\s\S]*?```/g, '') // Remove code blocks
+      .replace(/`[^`]*`/g, ''), // Remove inline code
+  )
+    .replace(/<head>[\s\S]*?<\/head>/g, '') // <head> blocks (meta tags)
+    .replace(/<[A-Za-z][^>]*?\/>/gs, '') // self-closing JSX elements
+    .replace(/<\/?[A-Za-z][^>]*>/g, '') // other tags, keep their text
+    .replace(/<\/?>/g, '') // fragments
     .replace(/#{1,6}\s/g, '') // Remove headers
     .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
     .replace(/\*(.*?)\*/g, '$1') // Remove italic
@@ -20,91 +46,62 @@ function extractContent(markdown) {
     .trim();
 }
 
-// Function to recursively read markdown files
-function readMarkdownFiles(docsDir, baseUrl = '', context = null) {
+const SECTION_LABELS = {
+  abi: 'ABI',
+  applications: 'Applications',
+  bfo: 'BFO',
+  cco: 'CCO',
+};
+
+/** "design-patterns" -> "Design Patterns" */
+function sectionLabel(segment) {
+  return SECTION_LABELS[segment] || segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+}
+
+// One record per published doc, from the docs plugin's loaded content: the
+// URL is the doc's permalink (the page's real, canonical URL), so generated
+// pages, whose file paths differ from their slugs, are indexed correctly.
+function docsRecords(plugins, siteDir, siteUrl) {
+  const docsPlugin = plugins.find(
+    (p) => p.name === 'docusaurus-plugin-content-docs' && (p.options.id ?? 'default') === 'default',
+  );
+  const versions = docsPlugin?.content?.loadedVersions ?? [];
   const records = [];
-  
-  if (!fs.existsSync(docsDir)) {
-    return records;
-  }
-  
-  const files = fs.readdirSync(docsDir);
-
-  for (const file of files) {
-    const filePath = path.join(docsDir, file);
-    const stat = fs.statSync(filePath);
-
-    if (stat.isDirectory() && !file.startsWith('.') && !file.startsWith('_')) {
-      // Recursively read subdirectories
-      const subRecords = readMarkdownFiles(filePath, `${baseUrl}/${file}`, context);
-      records.push(...subRecords);
-    } else if (file.endsWith('.md') && file !== 'README.md') {
+  for (const version of versions) {
+    for (const doc of version.docs) {
+      if (doc.unlisted || doc.draft || doc.frontMatter.algolia === false) continue;
+      let body = '';
       try {
-        const content = fs.readFileSync(filePath, 'utf8');
-        const { data: frontmatter, content: markdown } = matter(content);
-        
-        // Skip if explicitly excluded
-        if (frontmatter.algolia === false) {
-          continue;
-        }
-        
-        // Extract title from frontmatter or first heading
-        const title = frontmatter.title || 
-                     markdown.match(/^#\s+(.+)$/m)?.[1] || 
-                     file.replace('.md', '').replace(/[-_]/g, ' ');
-
-        // Create URL path
-        let urlPath;
-        if (file === 'index.md') {
-          urlPath = baseUrl || '/';
-        } else {
-          urlPath = `${baseUrl}/${file.replace('.md', '')}`;
-        }
-        
-        // Clean up URL path
-        urlPath = urlPath.replace(/\/+/g, '/').replace(/\/$/, '') || '/';
-        
-        // Make URL absolute for Docusaurus search (use site config URL or fallback)
-        const siteUrl = context.siteConfig?.url || 'http://localhost:3003';
-        const absoluteUrl = `${siteUrl}${urlPath}`;
-
-        // Extract hierarchy from path
-        const pathParts = baseUrl.split('/').filter(Boolean);
-        const hierarchy = {
-          lvl0: pathParts[0] ? pathParts[0].replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Documentation',
-          lvl1: pathParts[1] ? pathParts[1].replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : title,
-          lvl2: pathParts[2] ? pathParts[2].replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : null,
-        };
-
-        // Extract content and limit length
-        const cleanContent = extractContent(markdown);
-        const contentPreview = cleanContent.substring(0, 8000);
-
-        const record = {
-          objectID: urlPath.replace(/^\//, '') || 'home',
-          title,
-          content: contentPreview,
-          url: absoluteUrl,
-          hierarchy,
-          type: 'content',
-          // Docusaurus-specific fields for faceting
-          docusaurus_tag: 'default',
-          language: 'en',
-          lang: 'en',
-          version: 'current',
-          // Add additional metadata
-          lastModified: stat.mtime.toISOString(),
-          wordCount: cleanContent.split(/\s+/).length
-        };
-
-        records.push(record);
-        console.log(`✓ Indexed: ${title} (${urlPath})`);
+        const source = path.join(siteDir, doc.source.replace(/^@site\//, ''));
+        body = extractContent(matter(fs.readFileSync(source, 'utf8')).content);
       } catch (error) {
-        console.error(`✗ Error processing ${filePath}:`, error.message);
+        console.error(`Algolia: cannot read ${doc.source}: ${error.message}`);
       }
+      const urlPath = doc.permalink;
+      const sections = urlPath.split('/').filter(Boolean);
+      const content = [doc.description, body].filter(Boolean).join(' ').substring(0, 8000);
+      records.push({
+        objectID: urlPath.replace(/^\//, '') || 'home',
+        title: doc.title,
+        content,
+        url: `${siteUrl}${urlPath}`,
+        hierarchy: {
+          lvl0: sections.length ? sectionLabel(sections[0]) : 'Documentation',
+          lvl1: doc.title,
+          lvl2: null,
+        },
+        type: 'content',
+        // Docusaurus-specific fields for faceting
+        docusaurus_tag: 'default',
+        language: 'en',
+        lang: 'en',
+        version: 'current',
+        keywords: (doc.frontMatter.keywords || []).map(String),
+        lastModified: doc.lastUpdatedAt ? new Date(doc.lastUpdatedAt).toISOString() : undefined,
+        wordCount: content.split(/\s+/).length,
+      });
     }
   }
-
   return records;
 }
 
@@ -113,16 +110,21 @@ module.exports = function algoliaIndexPlugin(context, options) {
   return {
     name: 'algolia-index-plugin',
     
-    async postBuild({ siteConfig, routesPaths, outDir }) {
+    async postBuild({ siteConfig, plugins }) {
       // Get admin API key from environment or options
       const adminApiKey = options.adminApiKey || process.env.ALGOLIA_ADMIN_API_KEY;
-      
-      console.log('🔍 Debug: Admin API Key from options:', options.adminApiKey ? 'PROVIDED' : 'NOT PROVIDED');
-      console.log('🔍 Debug: Admin API Key from env:', process.env.ALGOLIA_ADMIN_API_KEY ? 'PROVIDED' : 'NOT PROVIDED');
-      
+
+      // ALGOLIA_DRY_RUN=1: build the records and print a summary, push nothing.
+      if (process.env.ALGOLIA_DRY_RUN) {
+        const records = docsRecords(plugins, context.siteDir, siteConfig.url);
+        console.log(`Algolia dry run: ${records.length} records, e.g.`);
+        console.log(JSON.stringify(records.slice(0, 2), null, 2));
+        return;
+      }
+
       // Only run if we have Algolia admin credentials
       if (!adminApiKey) {
-        console.log('⚠️  Skipping Algolia indexing - no admin API key provided');
+        console.log('Skipping Algolia indexing: ALGOLIA_ADMIN_API_KEY is not set');
         return;
       }
 
@@ -133,9 +135,7 @@ module.exports = function algoliaIndexPlugin(context, options) {
         const client = algoliasearch(options.appId, adminApiKey);
         const index = client.initIndex(options.indexName);
 
-        // Read all markdown files from the docs directory
-        const docsDir = path.join(context.siteDir, 'docs');
-        const records = readMarkdownFiles(docsDir, '', context);
+        const records = docsRecords(plugins, context.siteDir, siteConfig.url);
 
         console.log(`📄 Found ${records.length} documents to index`);
 
