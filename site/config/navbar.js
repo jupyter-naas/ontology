@@ -1,73 +1,29 @@
 // @ts-check
 // Top navigation bar (themeConfig.navbar).
+//
+// The header markup is swizzled in site/src/theme/Navbar (after docs.naas.ai's
+// DocsTopNav): `naas / Ontology` wordmark, product switcher, search, theme
+// toggle and GitHub are rendered there. This file only lists the section
+// tabs, which are also the links of the mobile menu.
+
+/** @param {string} label @param {string} to @param {string} [activeBaseRegex] */
+const tab = (label, to, activeBaseRegex) => ({
+  label,
+  to,
+  position: /** @type {const} */ ("left"),
+  ...(activeBaseRegex ? {activeBaseRegex} : {activeBasePath: to}),
+});
 
 const navbar = {
-  title: "",
-  // For the scrollbar to be sticky or hide while scrolled down
-  // hideOnScroll: true,
-  logo: {
-    alt: "Naas",
-    href: "/",
-    src: "/img/naas.png",
-  },
+  title: "Naas Ontology",
   items: [
-    // Left side: Clean navigation
-    {
-      to: "/",
-      position: "left",
-      label: "Ontology Essentials",
-    },
-    {
-      to: "abi",
-      position: "left",
-      label: "ABI",
-    },
-    {
-      to: "applications",
-      position: "left",
-      label: "Applications",
-    },
-    {
-      to: "bfo",
-      position: "left",
-      label: "BFO",
-    },
-    {
-      to: "cco",
-      position: "left",
-      label: "CCO",
-    },
-    // Right side: External actions & resources
-    {
-      to: "https://naas.ai/",
-      label: "Try Platform",
-      position: "right",
-      className: "navbar__item--cta",
-    },
-    {
-      to: "https://docs.naas.ai/",
-      label: "Platform Docs",
-      position: "right",
-    },
-    {
-      type: "dropdown",
-      label: "Resources",
-      position: "right",
-      items: [
-        {
-          to: "https://api.naas.ai/redoc",
-          label: "API Reference",
-        },
-        {
-          to: "https://github.com/jupyter-naas",
-          label: "GitHub",
-        },
-        {
-          to: "https://join.slack.com/t/naas-club/shared_invite/zt-1970s5rie-dXXkigAdEJYc~LPdQIEaLA",
-          label: "Community (Slack)",
-        },
-      ],
-    },
+    tab("ABI", "/abi"),
+    tab("Applications", "/applications"),
+    tab("BFO", "/bfo"),
+    tab("CCO", "/cco"),
+    // Guides has no landing page of its own: link to its first guide, and keep
+    // the tab active on every guide and on the generated category index.
+    tab("Guides", "/guides/modeling-conventions", "^/(guides|category/guides)(/|$)"),
   ],
 };
 

@@ -414,44 +414,8 @@ pre code {
   box-shadow: 0 4px 24px hsl(240 10% 4% / 0.06);
 }
 
-/* The logo is a white wordmark on a transparent PNG: render it black in the
-   light theme, as docs.naas.ai does. */
-[data-theme="light"] .navbar__logo img {
-  filter: brightness(0);
-}
-
-.footer {
-  border-top: 1px solid hsl(var(--border));
-}
-
-/* The "NaasAI" link sits in muted text: underline it (WCAG link-in-text-block) */
-.footer__copyright a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .padding-bottom--lg {
   padding-bottom: 110px !important;
-}
-
-/* Navbar CTA */
-.navbar__item--cta a {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground)) !important;
-  padding: 0.5rem 1rem;
-  border-radius: 0;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-.navbar__item--cta a:hover {
-  background: hsl(var(--primary-glow));
-  text-decoration: none;
-}
-
-.dropdown__menu {
-  min-width: 180px;
 }
 
 /* ===== Algolia DocSearch ===== */

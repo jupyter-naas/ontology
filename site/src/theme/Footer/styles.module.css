@@ -1,0 +1,85 @@
+/* After docs.naas.ai's Footer.tsx (Tailwind classes noted alongside). */
+
+/* border-t border-border/40 */
+.footer {
+  border-top: 1px solid hsl(var(--border) / 0.4);
+  background: hsl(var(--background));
+}
+
+/* flex flex-col gap-3 px-4 py-5 text-xs text-muted-foreground,
+   sm: row, centered, space-between, px-6; lg: px-10 */
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.copyright {
+  margin: 0;
+}
+
+/* flex flex-wrap items-center gap-x-5 gap-y-2 */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.link {
+  display: inline-flex;
+  min-height: 24px; /* WCAG 2.5.8 target size */
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.link:hover {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Each icon link is a 24px target around a 14px icon; the 0.25rem gap keeps
+   docs.naas.ai's 12px visual spacing between the icons. */
+.social {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 -5px;
+}
+
+.social .link {
+  min-width: 24px;
+  justify-content: center;
+}
+
+/* h-3.5 w-3.5 */
+.icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+@media (min-width: 997px) {
+  .inner {
+    padding: 1.25rem 2.5rem;
+  }
+}
