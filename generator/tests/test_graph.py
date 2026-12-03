@@ -55,29 +55,30 @@ class TestClassGraph(unittest.TestCase):
 
     def test_ancestors_focus_and_children(self) -> None:
         g = self.graph("ex:C", children(2))
-        roles = [(n["id"], n["role"]) for n in g["nodes"]]
+        label = {n["id"]: n["label"] for n in g["nodes"]}
+        roles = [(n["label"], n.get("role", "ancestor")) for n in g["nodes"]]
         self.assertEqual(
             roles,
-            [("ex:B", "ancestor"), ("ex:X", "ancestor"), ("ex:A", "ancestor"), ("ex:C", "focus"),
-             ("ex:K00", "child"), ("ex:K01", "child")],
+            [("label B", "ancestor"), ("label X", "ancestor"), ("label A", "ancestor"), ("label C", "focus"),
+             ("label K00", "child"), ("label K01", "child")],
         )
-        edges = {(e["source"], e["target"]) for e in g["edges"]}
+        edges = {(label[s], label[t]) for s, t in g["edges"]}
         self.assertEqual(
             edges,
-            {("ex:A", "ex:B"), ("ex:A", "ex:X"), ("ex:B", "ex:C"), ("ex:X", "ex:C"),
-             ("ex:C", "ex:K00"), ("ex:C", "ex:K01")},
+            {("label A", "label B"), ("label A", "label X"), ("label B", "label C"), ("label X", "label C"),
+             ("label C", "label K00"), ("label C", "label K01")},
         )
-        self.assertEqual(g["focus"], "ex:C")
-        self.assertEqual(g["nodes"][0]["url"], "/cco/b")
-        self.assertEqual(g["nodes"][0]["description"], "def of ex:B")
+        self.assertEqual(label[g["focus"]], "label C")
+        self.assertEqual(g["nodes"][0], {"id": "n0", "label": "label B", "ontology": "cco", "url": "/cco/b",
+                                         "description": "def of ex:B"})
 
     def test_nothing_to_draw(self) -> None:
         self.assertIsNone(self.graph("ex:A", []))
 
     def test_many_children_get_a_more_node(self) -> None:
         g = self.graph("ex:A", children(MAX_CHILDREN + 5))
-        kids = [n for n in g["nodes"] if n["role"] == "child"]
-        more = [n for n in g["nodes"] if n["role"] == "more"]
+        kids = [n for n in g["nodes"] if n.get("role") == "child"]
+        more = [n for n in g["nodes"] if n.get("role") == "more"]
         self.assertEqual(len(kids), MAX_CHILDREN)
         self.assertEqual(len(more), 1)
         self.assertEqual(more[0]["label"], "+5 more subclasses")

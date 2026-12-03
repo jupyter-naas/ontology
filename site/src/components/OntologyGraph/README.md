@@ -70,7 +70,7 @@ import hierarchy from '@site/src/data/ontology/_graph/cco/information-content-en
 |---|---|---|
 | `data` | `{nodes, edges, groups?, direction?, focus?}` | Whole graph in one object. Individual props below win over it. |
 | `nodes` | `Node[]` | See below. |
-| `edges` | `(Edge \| string)[]` | `{source, target, label?, dashed?}`, or the shorthand `"a -> b"` / `"a -> b: label"`. |
+| `edges` | `(Edge \| [source, target] \| string)[]` | `{source, target, label?, dashed?}`, a pair, or the shorthand `"a -> b"` / `"a -> b: label"`. |
 | `groups` | `{id, label}[]` | Visual groups (Mermaid `subgraph`). |
 | `direction` | `"TB"` (default) \| `"LR"` | Top-to-bottom for hierarchies. |
 | `title` | string | Accessible name of the figure, shown above the static list. |
@@ -93,7 +93,7 @@ import hierarchy from '@site/src/data/ontology/_graph/cco/information-content-en
 
 `generator/graph.py` writes one graph per class to
 `site/src/data/ontology/_graph/{ontology}/{slug}.json` (build output,
-git-ignored): all named ancestors, the class (`focus`) and up to 12 direct
+git-ignored): all named ancestors, the class (`focus`) and up to 10 direct
 subclasses, plus a `+N more subclasses` node linking to the page's
 "Subclasses" section. Its hook in `generator/generate.py` adds to every class
 page:
@@ -123,8 +123,10 @@ stops adding its own "Hierarchy" section:
 {hierarchy && <OntologyGraph data={hierarchy} title={`Position of ${term.label} in the class hierarchy`} />}
 ```
 
-The graph JSON stays a separate import (not a key of the term JSON), so pages
-only bundle what the diagram needs.
+The graph JSON stays a separate, lean import (short node ids, `[parent, child]`
+edges, definitions trimmed to 120 characters; about 1.7 KB per class, ~4 MB in
+total). Never import the full term JSON (`site/src/data/ontology/{ontology}/{slug}.json`)
+for the diagram: 3,500 pages importing it exhausts the webpack heap.
 
 ## Files
 

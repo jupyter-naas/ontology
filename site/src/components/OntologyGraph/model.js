@@ -15,9 +15,12 @@ const CHARS_PER_LINE = 26;
 
 const EDGE_RE = /^\s*(.+?)\s*-{1,2}>\s*(.+?)\s*(?::\s*(.+))?$/;
 
-/** Accepts edges as objects `{source, target, label?, dashed?}` or strings
- * `"A -> B"` / `"A -> B: label"`. */
+/** Accepts edges as objects `{source, target, label?, dashed?}`, pairs
+ * `[source, target]` (generator output) or strings `"A -> B"` / `"A -> B: label"`. */
 function parseEdge(edge, index) {
+  if (Array.isArray(edge)) {
+    return {id: `e${index}`, source: String(edge[0]), target: String(edge[1]), label: edge[2]};
+  }
   if (typeof edge === 'string') {
     const m = edge.match(EDGE_RE);
     if (!m) {

@@ -7,21 +7,23 @@ child. `generate.py` writes it to
 `site/src/data/ontology/_graph/{ontology}/{slug}.json` (build output,
 git-ignored) and `with_graph_block` adds the diagram to the class page.
 
-Graph JSON (`schema` 1):
+Graph JSON (`schema` 1). Lean on purpose: every class page imports its own
+file (about 1.7 KB on average, ~4 MB for all 2,400 classes), never the full term
+JSON.
 
 ```jsonc
 {
   "schema": 1,
-  "direction": "TB",
-  "focus": "<iri>",                      // the class of the page
+  "focus": "n3",                         // id of the class of the page
   "nodes": [{
-    "id": "<iri>", "label": "…",
-    "ontology": "bfo" | "cco" | "abi" | "applications" | null,
-    "url": "/{ontology}/{slug}" | null,   // null: the IRI has no page
-    "description": "…" | null,           // definition, trimmed (tooltip)
-    "role": "ancestor" | "focus" | "child" | "more"
+    "id": "n0",                          // short id, local to the file
+    "label": "…",
+    "ontology": "bfo" | "cco" | "abi" | "applications",  // omitted: no page
+    "url": "/{ontology}/{slug}",         // omitted: the IRI has no page
+    "description": "…",                  // definition, trimmed (tooltip); omitted if none
+    "role": "focus" | "child" | "more"   // omitted: ancestor
   }],
-  "edges": [{ "source": "<iri>", "target": "<iri>" }]   // parent -> child
+  "edges": [["n0", "n1"]]                // [parent, child]
 }
 ```
 
@@ -41,8 +43,8 @@ IAO_DEFINITION = "http://purl.obolibrary.org/obo/IAO_0000115"
 
 GRAPH_SCHEMA_VERSION = 1
 GRAPH_DIR = "_graph"
-MAX_CHILDREN = 12
-TOOLTIP_MAX = 200
+MAX_CHILDREN = 10
+TOOLTIP_MAX = 120
 COMPONENT_IMPORT = "import OntologyGraph from '@site/src/components/OntologyGraph';"
 
 
@@ -75,53 +77,54 @@ def class_graph(
     if not up and not children:
         return None
 
-    def node(iri: Any, role: str) -> dict[str, Any]:
-        ref = ref_of(iri)
-        return {
-            "id": ref["iri"],
-            "label": ref["label"],
-            "ontology": ref["ontology"],
-            "url": ref["url"],
-            "description": trim(definition(iri)),
-            "role": role,
-        }
+    nodes: list[dict[str, Any]] = []
+    ids: dict[str, str] = {}
 
-    nodes = [node(iri, "ancestor") for iri in up]
-    nodes.append(node(term.iri, "focus"))
-    edges: list[dict[str, str]] = []
-    in_graph = {str(i) for i in (term.iri, *up)}
+    def add(iri: Any, role: str) -> str:
+        ref = ref_of(iri)
+        nid = f"n{len(nodes)}"
+        ids[str(iri)] = nid
+        node: dict[str, Any] = {"id": nid, "label": ref["label"]}
+        if ref["ontology"]:
+            node["ontology"] = ref["ontology"]
+        if ref["url"]:
+            node["url"] = ref["url"]
+        description = trim(definition(iri))
+        if description:
+            node["description"] = description
+        if role != "ancestor":
+            node["role"] = role
+        nodes.append(node)
+        return nid
+
+    for iri in up:
+        add(iri, "ancestor")
+    focus = add(term.iri, "focus")
+    edges: list[list[str]] = []
     for iri in [*up, term.iri]:
         for parent in named_parents.get(iri, []):
-            if str(parent) in in_graph:
-                edges.append({"source": str(parent), "target": str(iri)})
+            if str(parent) in ids:
+                edges.append([ids[str(parent)], ids[str(iri)]])
 
     shown = children[:MAX_CHILDREN]
     for ref in shown:
-        if ref["iri"] in in_graph:  # cycle through equivalent declarations
+        if ref["iri"] in ids:  # cycle through equivalent declarations
             continue
-        nodes.append(node(ref["iri"], "child"))
-        edges.append({"source": str(term.iri), "target": ref["iri"]})
+        edges.append([focus, add(ref["iri"], "child")])
     hidden = len(children) - len(shown)
     if hidden > 0:
-        more_id = f"{term.iri}#more-subclasses"
+        more = f"n{len(nodes)}"
         nodes.append(
             {
-                "id": more_id,
+                "id": more,
                 "label": f"+{hidden} more subclasses",
-                "ontology": None,
                 "url": "#subclasses",
                 "description": f"See all {len(children)} subclasses below.",
                 "role": "more",
             }
         )
-        edges.append({"source": str(term.iri), "target": more_id})
-    return {
-        "schema": GRAPH_SCHEMA_VERSION,
-        "direction": "TB",
-        "focus": str(term.iri),
-        "nodes": nodes,
-        "edges": edges,
-    }
+        edges.append([focus, more])
+    return {"schema": GRAPH_SCHEMA_VERSION, "focus": focus, "nodes": nodes, "edges": edges}
 
 
 def graph_path(data_dir: Path, ontology: str, slug: str) -> Path:
