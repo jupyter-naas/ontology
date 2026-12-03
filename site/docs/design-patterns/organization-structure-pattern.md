@@ -46,10 +46,10 @@ Use the CCO Organization Structure pattern where:
 ## Implementation
 
 ### Core Classes
-- **[Organization](/cco/Organization)** - Collective agent with shared purpose
-- **[Agent](/cco/Agent)** - Individual agents within organization
-- **[Role](/cco/Role)** - Organizational roles and responsibilities
-- **[Act](/cco/Act)** - Collective organizational actions
+- **[Organization](/cco/organization)** - Collective agent with shared purpose
+- **[Agent](/cco/agent)** - Individual agents within organization
+- **[Role](/bfo/role)** - Organizational roles and responsibilities
+- **[Act](/cco/act)** - Collective organizational actions
 
 ### Key Relations
 - `cco:has_member` - Organization has member agents
@@ -173,14 +173,14 @@ abi:VirtualAICollaborative a cco:Organization ;
 
 - [Agent-Role Pattern](/design-patterns/agent-role-pattern)
 - [Information Object Pattern](/design-patterns/information-object-pattern)
-- [Event-Process Pattern](/design-patterns/event-process-pattern)
+- Event-Process Pattern
 
 ## See Also
 
-- [Organization](/cco/Organization) - CCO Organization class
-- [Agent](/cco/Agent) - CCO Agent class
-- [Act of Association](/cco/ActOfAssociation) - Forming organizational relationships
-- [Act of Employment](/cco/ActOfEmployment) - Employment within organizations
+- [Organization](/cco/organization) - CCO Organization class
+- [Agent](/cco/agent) - CCO Agent class
+- [Act of Association](/cco/act-of-association) - Forming organizational relationships
+- [Act of Employment](/cco/act-of-employment) - Employment within organizations
 
 ## Learn more on docs.naas.ai
 
