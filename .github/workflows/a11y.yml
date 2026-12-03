@@ -92,6 +92,19 @@ jobs:
                     window.scrollTo(0, 0);
                   });
                   await page.waitForLoadState('networkidle');
+                  // Diagrams mount one by one once seen and the page is idle:
+                  // wait until every diagram frame holds its canvas.
+                  const mounted = await page
+                    .waitForFunction(
+                      () => [...document.querySelectorAll('figure [class^="frame_"]')].every((f) => f.querySelector('.react-flow')),
+                      null,
+                      {timeout: 20000},
+                    )
+                    .then(() => true, () => false);
+                  if (!mounted) {
+                    console.log(`FAIL ${label}: a diagram canvas did not render`);
+                    failures++;
+                  }
                   await page.waitForTimeout(500);
                   const actual = await page.evaluate(() => document.documentElement.dataset.theme);
                   if (actual !== theme) {
