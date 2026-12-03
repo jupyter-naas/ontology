@@ -9,14 +9,14 @@
  * - the Home item is included, as in the visible breadcrumb;
  * - `/category/*` generated-index pages are skipped: they redirect to the
  *   section landing page and are not in the sitemap (ADR D6);
- * - no list on the home page itself.
+ * - no list on the home page itself, nor on `/category/*` pages.
  *
  * Generated class and property pages don't render <DocBreadcrumbs> (#8):
  * generator/jsonld.py writes their BreadcrumbList from the term's
  * primary-parent chain (ADR D3).
  */
 import React from 'react';
-import {useDoc} from '@docusaurus/plugin-content-docs/client';
+import {useLocation} from '@docusaurus/router';
 import JsonLd, {canonicalUrl} from '@site/src/components/JsonLd';
 
 const HOME = {label: 'Home', href: '/'};
@@ -40,8 +40,9 @@ export function breadcrumbItems(breadcrumbs, permalink) {
 }
 
 export default function DocBreadcrumbsStructuredData({breadcrumbs}) {
-  const {metadata} = useDoc();
-  const items = breadcrumbItems(breadcrumbs, metadata.permalink);
+  // Not useDoc(): category generated-index pages render breadcrumbs too.
+  const {pathname} = useLocation();
+  const items = breadcrumbItems(breadcrumbs, pathname);
   if (items.length < 2) return null;
   const pageUrl = items[items.length - 1].url;
   return (
