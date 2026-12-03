@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llms  # noqa: E402
 import meta  # noqa: E402
 import redirects  # noqa: E402
+from graph import add_class_graph  # noqa: E402
 from slugs import SlugTerm, assign_slugs, local_name, pick_label, read_lock  # noqa: E402
 from templates import term_page  # noqa: E402  (page template, #8)
 
@@ -814,6 +815,8 @@ def generate(site: Site, docs_dir: Path, data_dir: Path) -> dict[str, dict[str, 
         write_json(data_dir / term.ontology.key / f"{term.slug}.json", data)
         children = tree_children.get(term.iri, [])
         page = render_page(site, term, data, position, metas[str(term.iri)])
+        if term.kind == "class":
+            page = add_class_graph(builder, term, data, data_dir, page)
         if children:
             folder = directory / term.slug
             write(folder / f"{term.slug}.mdx", page)

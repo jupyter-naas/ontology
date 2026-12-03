@@ -4,6 +4,8 @@ sidebar_label: Application-Level
 sidebar_position: 5
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Application-Level
 
 The application layer of the Naas Ontology provides implementation-specific concepts that handle the practical aspects of deploying and managing ontological systems in production environments.
@@ -12,39 +14,23 @@ The application layer of the Naas Ontology provides implementation-specific conc
 
 Application-level ontologies bridge domain concepts with specific implementation requirements:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Domain Foundation"
-        DOM[Domain Ontologies]
-    end
-    
-    subgraph "Application Layer"
-        APP[Application Framework]
-        FOUNDRY[Foundry Ontology<br/>FoundryOntology.ttl]
-        DATA[Data Source Ontology<br/>DataSourceOntology.ttl]
-    end
-    
-    subgraph "Implementation Features"
-        F1[Foundry Management<br/>• Curation Properties<br/>• Foundry Mappings<br/>• Organization Tagging<br/>• Access Control]
-        D1[Data Integration<br/>• Data Sources<br/>• Components<br/>• Backing Relationships<br/>• Quality Metrics]
-    end
-    
-    DOM --> APP
-    APP --> FOUNDRY
-    APP --> DATA
-    FOUNDRY --> F1
-    DATA --> D1
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    classDef dataLayer fill:#f3e5f5,stroke:#9c27b0,stroke-width:1px,color:#4a148c
-    
-    class DOM userExp
-    class APP,FOUNDRY,DATA platform
-    class F1,D1 dataLayer
-```
+<OntologyGraph
+  title="Application ontologies and their features"
+  groups={[
+    {id: 'dom', label: 'Domain Foundation'},
+    {id: 'app', label: 'Application Layer'},
+    {id: 'feat', label: 'Implementation Features'},
+  ]}
+  nodes={[
+    {id: 'DOM', group: 'dom', ontology: 'abi', url: '/abi', label: 'Domain Ontologies'},
+    {id: 'APP', group: 'app', ontology: 'applications', url: '/applications', label: 'Application Framework'},
+    {id: 'FOUNDRY', group: 'app', ontology: 'applications', label: 'Foundry Ontology', details: ['FoundryOntology.ttl']},
+    {id: 'DATA', group: 'app', ontology: 'applications', label: 'Data Source Ontology', details: ['DataSourceOntology.ttl']},
+    {id: 'F1', group: 'feat', label: 'Foundry Management', details: ['Curation Properties', 'Foundry Mappings', 'Organization Tagging', 'Access Control']},
+    {id: 'D1', group: 'feat', label: 'Data Integration', details: ['Data Sources', 'Components', 'Backing Relationships', 'Quality Metrics']},
+  ]}
+  edges={['DOM -> APP', 'APP -> FOUNDRY', 'APP -> DATA', 'FOUNDRY -> F1', 'DATA -> D1']}
+/>
 
 ## Foundry Ontology
 
@@ -150,48 +136,28 @@ The **DataSourceOntology.ttl** provides concepts for managing data sources and t
 
 ### Data Source Hierarchy
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "BFO Foundation"
-        A[BFO Generically Dependent Continuant]
-    end
-    
-    subgraph "Data Source Types"
-        B[ABI Data Source]
-        B1[Database Source]
-        B2[API Source]
-        B3[File System Source]
-        B4[Stream Source]
-    end
-    
-    subgraph "Data Source Components"
-        C[Data Source Component]
-        C1[Database Table]
-        C2[API Endpoint]
-        C3[File Directory]
-        C4[Data Stream]
-    end
-    
-    A --> B
-    B --> C
-    B --> B1
-    B --> B2
-    B --> B3
-    B --> B4
-    C --> C1
-    C --> C2
-    C --> C3
-    C --> C4
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef dataLayer fill:#f3e5f5,stroke:#9c27b0,stroke-width:1px,color:#4a148c
-    
-    class A userExp
-    class B,B1,B2,B3,B4 platform
-    class C,C1,C2,C3,C4 dataLayer
-```
+<OntologyGraph
+  title="Data source types and components"
+  groups={[
+    {id: 'bfo', label: 'BFO Foundation'},
+    {id: 'types', label: 'Data Source Types'},
+    {id: 'comp', label: 'Data Source Components'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'bfo', ontology: 'bfo', url: '/bfo/generically-dependent-continuant', label: 'Generically Dependent Continuant'},
+    {id: 'B', group: 'types', ontology: 'abi', url: '/abi/data-source', label: 'Data Source'},
+    {id: 'B1', group: 'types', ontology: 'abi', label: 'Database Source'},
+    {id: 'B2', group: 'types', ontology: 'abi', label: 'API Source'},
+    {id: 'B3', group: 'types', ontology: 'abi', label: 'File System Source'},
+    {id: 'B4', group: 'types', ontology: 'abi', label: 'Stream Source'},
+    {id: 'C', group: 'comp', ontology: 'abi', url: '/abi/data-source-component', label: 'Data Source Component'},
+    {id: 'C1', group: 'comp', ontology: 'abi', label: 'Database Table'},
+    {id: 'C2', group: 'comp', ontology: 'abi', label: 'API Endpoint'},
+    {id: 'C3', group: 'comp', ontology: 'abi', label: 'File Directory'},
+    {id: 'C4', group: 'comp', ontology: 'abi', label: 'Data Stream'},
+  ]}
+  edges={['A -> B', 'B -> C', 'B -> B1', 'B -> B2', 'B -> B3', 'B -> B4', 'C -> C1', 'C -> C2', 'C -> C3', 'C -> C4']}
+/>
 
 ```turtle
 # Core data source concepts

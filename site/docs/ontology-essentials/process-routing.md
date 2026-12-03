@@ -2,6 +2,8 @@
 sidebar_position: 6
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Process-Centric Routing
 
 Process-centric routing is the core innovation of the Naas Ontology system, enabling intelligent AI agent selection based on **cognitive processes** rather than specific AI models. This approach is grounded in BFO's systematic categorization of processes and realizable entities.
@@ -22,50 +24,33 @@ Process-centric routing focuses on **cognitive needs**:
 
 The routing system is built on BFO's process ontology and the 7 Buckets framework:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Input Processing"
-        A[User Request]
-        B[Process Analysis Engine]
-    end
-    
-    subgraph "BFO 7 Buckets Classification"
-        C{BFO Analysis}
-        C1[Material Entities<br/>WHAT/WHO<br/>Identify actors and objects]
-        C2[Qualities<br/>HOW-IT-IS<br/>Assess current state]
-        C3[Realizable Entities<br/>WHY-POTENTIAL<br/>Determine capabilities needed]
-        C4[Processes<br/>HOW-IT-HAPPENS<br/>Select cognitive process]
-        C5[Temporal Regions<br/>WHEN<br/>Consider timing constraints]
-        C6[Spatial Regions<br/>WHERE<br/>Account for location context]
-        C7[Information Entities<br/>HOW-WE-KNOW<br/>Analyze information structure]
-    end
-    
-    subgraph "Agent Selection"
-        D[Agent Selection Engine]
-        E[Optimal AI Agent]
-    end
-    
-    A --> B
-    B --> C
-    C --> C1
-    C --> C2
-    C --> C3
-    C --> C4
-    C --> C5
-    C --> C6
-    C --> C7
-    C4 --> D
-    D --> E
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A,B userExp
-    class C,C1,C2,C3,C4,C5,C6,C7 platform
-    class D,E aiEngine
-```
+<OntologyGraph
+  title="Routing a request through the seven BFO buckets"
+  groups={[
+    {id: 'in', label: 'Input Processing'},
+    {id: 'bfo', label: 'BFO 7 Buckets Classification'},
+    {id: 'sel', label: 'Agent Selection'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'in', label: 'User Request'},
+    {id: 'B', group: 'in', label: 'Process Analysis Engine'},
+    {id: 'C', group: 'bfo', ontology: 'bfo', badge: false, label: 'BFO Analysis'},
+    {id: 'C1', group: 'bfo', ontology: 'bfo', url: '/bfo/material-entity', label: 'Material Entities', details: ['WHAT/WHO', 'Identify actors and objects']},
+    {id: 'C2', group: 'bfo', ontology: 'bfo', url: '/bfo/quality', label: 'Qualities', details: ['HOW-IT-IS', 'Assess current state']},
+    {id: 'C3', group: 'bfo', ontology: 'bfo', url: '/bfo/realizable-entity', label: 'Realizable Entities', details: ['WHY-POTENTIAL', 'Determine capabilities needed']},
+    {id: 'C4', group: 'bfo', ontology: 'bfo', url: '/bfo/process', label: 'Processes', details: ['HOW-IT-HAPPENS', 'Select cognitive process']},
+    {id: 'C5', group: 'bfo', ontology: 'bfo', url: '/bfo/temporal-region', label: 'Temporal Regions', details: ['WHEN', 'Consider timing constraints']},
+    {id: 'C6', group: 'bfo', ontology: 'bfo', url: '/bfo/spatial-region', label: 'Spatial Regions', details: ['WHERE', 'Account for location context']},
+    {id: 'C7', group: 'bfo', ontology: 'bfo', url: '/bfo/generically-dependent-continuant', label: 'Information Entities', details: ['HOW-WE-KNOW', 'Analyze information structure']},
+    {id: 'D', group: 'sel', ontology: 'abi', badge: false, label: 'Agent Selection Engine'},
+    {id: 'E', group: 'sel', ontology: 'abi', badge: false, label: 'Optimal AI Agent'},
+  ]}
+  edges={[
+    'A -> B', 'B -> C',
+    'C -> C1', 'C -> C2', 'C -> C3', 'C -> C4', 'C -> C5', 'C -> C6', 'C -> C7',
+    'C4 -> D', 'D -> E',
+  ]}
+/>
 
 ## Cognitive Process Taxonomy
 
@@ -169,38 +154,24 @@ The process-centric routing algorithm operates through systematic BFO-based anal
 
 ### 1. Request Analysis Phase
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Request Processing"
-        A[User Request]
-        B[Natural Language Processing]
-        C[Intent Classification]
-        D[Process Identification]
-    end
-    
-    subgraph "Intent Categories"
-        D1[Analytical Intent<br/>→ Truth-seeking, Ethical reasoning]
-        D2[Creative Intent<br/>→ Code generation, Content creation]
-        D3[Integration Intent<br/>→ Multimodal, Cross-domain]
-        D4[Specialized Intent<br/>→ Mathematical, Scientific]
-    end
-    
-    A --> B
-    B --> C
-    C --> D
-    D --> D1
-    D --> D2
-    D --> D3
-    D --> D4
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A,B,C,D userExp
-    class D1,D2,D3,D4 aiEngine
-```
+<OntologyGraph
+  title="From a request to its intent category"
+  groups={[
+    {id: 'req', label: 'Request Processing'},
+    {id: 'int', label: 'Intent Categories'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'req', label: 'User Request'},
+    {id: 'B', group: 'req', label: 'Natural Language Processing'},
+    {id: 'C', group: 'req', label: 'Intent Classification'},
+    {id: 'D', group: 'req', label: 'Process Identification'},
+    {id: 'D1', group: 'int', ontology: 'abi', badge: false, label: 'Analytical Intent', details: ['Truth-seeking, Ethical reasoning']},
+    {id: 'D2', group: 'int', ontology: 'abi', badge: false, label: 'Creative Intent', details: ['Code generation, Content creation']},
+    {id: 'D3', group: 'int', ontology: 'abi', badge: false, label: 'Integration Intent', details: ['Multimodal, Cross-domain']},
+    {id: 'D4', group: 'int', ontology: 'abi', badge: false, label: 'Specialized Intent', details: ['Mathematical, Scientific']},
+  ]}
+  edges={['A -> B', 'B -> C', 'C -> D', 'D -> D1', 'D -> D2', 'D -> D3', 'D -> D4']}
+/>
 
 ### 2. Capability Matching Phase
 
@@ -275,62 +246,38 @@ abi:grok_agent abi:hasPerformanceFactor [
 
 The complete routing decision follows this BFO-grounded process:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "User Input"
-        A[Request: 'I need to analyze this claim for potential bias']
-    end
-    
-    subgraph "BFO Analysis"
-        B[Process Analysis]
-        B1[Material Entities<br/>Claim = Information Entity<br/>User = Person]
-        B2[Qualities<br/>Bias = Quality of Information<br/>Accuracy = Desired Quality]
-        B3[Realizable Entities<br/>Truth-seeking capability needed<br/>Analytical skills required]
-        B4[Process<br/>Truth-seeking analysis process<br/>Contrarian examination]
-    end
-    
-    subgraph "Agent Evaluation"
-        C[Capability Matching]
-        C1[Grok: High truth-seeking capability]
-        C2[Claude: Medium truth-seeking capability]
-        C3[Gemini: Low truth-seeking capability]
-    end
-    
-    subgraph "Performance Assessment"
-        D[Performance Evaluation]
-        D1[Speed: Medium]
-        D2[Cost: Low]
-        D3[Availability: High]
-    end
-    
-    subgraph "Final Decision"
-        E[Route to Grok Agent]
-    end
-    
-    A --> B
-    B --> B1
-    B --> B2
-    B --> B3
-    B --> B4
-    B4 --> C
-    C --> C1
-    C --> C2
-    C --> C3
-    C1 --> D
-    D --> D1
-    D --> D2
-    D --> D3
-    D --> E
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A userExp
-    class B,B1,B2,B3,B4,C,C1,C2,C3 platform
-    class D,D1,D2,D3,E aiEngine
-```
+<OntologyGraph
+  title="Worked example: routing a bias analysis request"
+  groups={[
+    {id: 'in', label: 'User Input'},
+    {id: 'bfo', label: 'BFO Analysis'},
+    {id: 'eval', label: 'Agent Evaluation'},
+    {id: 'perf', label: 'Performance Assessment'},
+    {id: 'out', label: 'Final Decision'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'in', label: "Request: 'I need to analyze this claim for potential bias'"},
+    {id: 'B', group: 'bfo', ontology: 'bfo', badge: false, label: 'Process Analysis'},
+    {id: 'B1', group: 'bfo', ontology: 'bfo', badge: false, label: 'Material Entities', details: ['Claim = Information Entity', 'User = Person']},
+    {id: 'B2', group: 'bfo', ontology: 'bfo', badge: false, label: 'Qualities', details: ['Bias = Quality of Information', 'Accuracy = Desired Quality']},
+    {id: 'B3', group: 'bfo', ontology: 'bfo', badge: false, label: 'Realizable Entities', details: ['Truth-seeking capability needed', 'Analytical skills required']},
+    {id: 'B4', group: 'bfo', ontology: 'bfo', badge: false, label: 'Process', details: ['Truth-seeking analysis process', 'Contrarian examination']},
+    {id: 'C', group: 'eval', ontology: 'abi', badge: false, label: 'Capability Matching'},
+    {id: 'C1', group: 'eval', ontology: 'abi', badge: false, label: 'Grok: High truth-seeking capability'},
+    {id: 'C2', group: 'eval', ontology: 'abi', badge: false, label: 'Claude: Medium truth-seeking capability'},
+    {id: 'C3', group: 'eval', ontology: 'abi', badge: false, label: 'Gemini: Low truth-seeking capability'},
+    {id: 'D', group: 'perf', label: 'Performance Evaluation'},
+    {id: 'D1', group: 'perf', label: 'Speed: Medium'},
+    {id: 'D2', group: 'perf', label: 'Cost: Low'},
+    {id: 'D3', group: 'perf', label: 'Availability: High'},
+    {id: 'E', group: 'out', ontology: 'abi', badge: false, label: 'Route to Grok Agent'},
+  ]}
+  edges={[
+    'A -> B', 'B -> B1', 'B -> B2', 'B -> B3', 'B -> B4', 'B4 -> C',
+    'C -> C1', 'C -> C2', 'C -> C3', 'C1 -> D',
+    'D -> D1', 'D -> D2', 'D -> D3', 'D -> E',
+  ]}
+/>
 
 ## Implementation Example
 

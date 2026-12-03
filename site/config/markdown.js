@@ -1,10 +1,12 @@
 // @ts-check
-// Markdown/MDX options and extra themes (Mermaid).
+// Markdown/MDX options and extra themes.
+// Diagrams use the OntologyGraph component (src/components/OntologyGraph),
+// not Mermaid: see docs/_diagrams.md.
 
-const markdown = {
-  mermaid: true,
-};
+/** Docusaurus defaults (no Mermaid). */
+const markdown = {};
 
-const themes = ["@docusaurus/theme-mermaid"];
+/** @type {string[]} */
+const themes = [];
 
 module.exports = {markdown, themes};

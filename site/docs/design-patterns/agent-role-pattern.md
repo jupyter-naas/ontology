@@ -3,6 +3,8 @@ title: Agent-Role Pattern
 sidebar_label: Agent-Role Pattern
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Agent-Role Pattern
 
 **Pattern Type:** CCO Structural Pattern  
@@ -22,25 +24,15 @@ Use the CCO Agent-Role pattern where:
 
 ## Pattern Structure
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    Agent[Agent<br/>cco:Agent] 
-    Role[Role<br/>cco:Role]
-    Act[Act<br/>cco:Act]
-    
-    Agent -->|bears| Role
-    Role -->|realized by| Act
-    Agent -->|performs| Act
-    
-    classDef agent fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
-    classDef role fill:#fff3e0,stroke:#ff9800,stroke-width:2px  
-    classDef act fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
-    
-    class Agent agent
-    class Role role
-    class Act act
-```
+<OntologyGraph
+  title="Agent-Role pattern: an agent bears a role, realized by the acts it performs"
+  nodes={[
+    {id: 'Agent', ontology: 'cco', url: '/cco/agent', label: 'Agent', details: ['cco:Agent']},
+    {id: 'Role', ontology: 'bfo', url: '/bfo/role', label: 'Role', details: ['bfo:Role']},
+    {id: 'Act', ontology: 'cco', url: '/cco/act', label: 'Act', details: ['cco:Act']},
+  ]}
+  edges={['Agent -> Role: bears', 'Role -> Act: realized by', 'Agent -> Act: performs']}
+/>
 
 ## Implementation
 

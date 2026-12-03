@@ -4,6 +4,8 @@ sidebar_label: Applications Overview
 sidebar_position: 1
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Applications
 
 **Applications** provide ontological models for specific third-party systems, platforms, and tools that integrate with the ABI ecosystem. These application-level ontologies extend ABI domain concepts for concrete implementations.
@@ -56,45 +58,31 @@ Application ontologies in this section are not fully vetted and are subject to c
 
 Applications extend the ontological hierarchy:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Foundation"
-        BFO[BFO - Basic Formal Ontology]
-        CCO[CCO - Common Core Ontologies]
-    end
-    
-    subgraph "Domain Level"
-        ABI[ABI - Domain Concepts]
-        Agent[AI Agent]
-        Message[Message]
-        Org[Organization]
-    end
-    
-    subgraph "Application Level"
-        Apps[Applications]
-        LinkedIn[LinkedIn]
-        Office[Microsoft Office]
-        OpenAI[OpenAI]
-        LangChain[LangChain]
-    end
-    
-    BFO --> CCO
-    CCO --> ABI
-    ABI --> Apps
-    Apps --> LinkedIn
-    Apps --> Office
-    Apps --> OpenAI
-    Apps --> LangChain
-    
-    classDef foundation fill:#e8f5e8,stroke:#4caf50,stroke-width:2px
-    classDef domain fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
-    classDef application fill:#fff3e0,stroke:#ff9800,stroke-width:2px
-    
-    class BFO,CCO foundation
-    class ABI,Agent,Message,Org domain
-    class Apps,LinkedIn,Office,OpenAI,LangChain application
-```
+<OntologyGraph
+  title="Application ontologies on top of the foundation and domain levels"
+  groups={[
+    {id: 'f', label: 'Foundation'},
+    {id: 'dom', label: 'Domain Level'},
+    {id: 'app', label: 'Application Level'},
+  ]}
+  nodes={[
+    {id: 'BFO', group: 'f', ontology: 'bfo', url: '/bfo', label: 'BFO - Basic Formal Ontology'},
+    {id: 'CCO', group: 'f', ontology: 'cco', url: '/cco', label: 'CCO - Common Core Ontologies'},
+    {id: 'ABI', group: 'dom', ontology: 'abi', url: '/abi', label: 'ABI - Domain Concepts'},
+    {id: 'Agent', group: 'dom', ontology: 'abi', label: 'AI Agent'},
+    {id: 'Message', group: 'dom', ontology: 'abi', label: 'Message'},
+    {id: 'Org', group: 'dom', ontology: 'abi', label: 'Organization'},
+    {id: 'Apps', group: 'app', ontology: 'applications', label: 'Applications'},
+    {id: 'LinkedIn', group: 'app', ontology: 'applications', label: 'LinkedIn'},
+    {id: 'Office', group: 'app', ontology: 'applications', label: 'Microsoft Office'},
+    {id: 'OpenAI', group: 'app', ontology: 'applications', label: 'OpenAI'},
+    {id: 'LangChain', group: 'app', ontology: 'applications', label: 'LangChain'},
+  ]}
+  edges={[
+    'BFO -> CCO', 'CCO -> ABI', 'ABI -> Agent', 'ABI -> Message', 'ABI -> Org', 'ABI -> Apps',
+    'Apps -> LinkedIn', 'Apps -> Office', 'Apps -> OpenAI', 'Apps -> LangChain',
+  ]}
+/>
 
 ## Integration Patterns
 
