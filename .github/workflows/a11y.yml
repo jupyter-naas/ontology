@@ -1,0 +1,129 @@
+name: Accessibility
+
+# axe-core (WCAG 2.1 A/AA + best practices) on the five Lighthouse pages, in
+# the light and dark themes, at desktop (1280px) and mobile (375px) widths.
+# Diagrams are scrolled into view first so the lazy React Flow canvas is
+# audited too. Any violation fails the job.
+#
+# Called by lighthouse.yml with the build artifact it produced, so the site is
+# only built once per run.
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Name of the uploaded production build (contents of ./build)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  axe:
+    name: axe (light + dark)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: build
+
+      # Uses the runner's Google Chrome (Playwright channel "chrome"): no
+      # browser download.
+      - name: Install axe and Playwright
+        run: |
+          mkdir -p .a11y
+          npm install --prefix .a11y --no-save --no-audit --no-fund \
+            playwright@1.56.1 @axe-core/playwright@4.11.0
+
+      - name: Serve the build
+        run: |
+          npx --yes serve@14.2.6 build --listen 4173 --no-clipboard --no-port-switching > serve.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://127.0.0.1:4173/ && exit 0
+            sleep 1
+          done
+          cat serve.log
+          exit 1
+
+      - name: Run axe
+        run: |
+          cat > .a11y/run.mjs <<'EOF'
+          import {chromium} from 'playwright';
+          import {AxeBuilder} from '@axe-core/playwright';
+
+          const base = (process.env.BASE_URL || 'http://127.0.0.1:4173').replace(/\/$/, '');
+          const pages = [
+            '/',
+            '/cco/information-content-entity',
+            '/bfo/process',
+            '/bfo/participates-in',
+            '/ontology-essentials/top-level',
+          ];
+          const themes = ['light', 'dark'];
+          const viewports = {desktop: {width: 1280, height: 800}, mobile: {width: 375, height: 812}};
+
+          const browser = await chromium.launch({channel: 'chrome'});
+          let failures = 0;
+          try {
+            for (const [vpName, viewport] of Object.entries(viewports)) {
+              for (const theme of themes) {
+                const context = await browser.newContext({viewport, colorScheme: theme});
+                // Docusaurus reads the stored choice first: pin the theme.
+                await context.addInitScript((t) => {
+                  try { window.localStorage.setItem('theme', t); } catch (e) {}
+                }, theme);
+                const page = await context.newPage();
+                for (const path of pages) {
+                  const label = `${path} [${theme}, ${vpName}]`;
+                  await page.goto(`${base}${path}`, {waitUntil: 'networkidle'});
+                  // Scroll through the page so lazy diagrams render.
+                  await page.evaluate(async () => {
+                    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+                      window.scrollTo(0, y);
+                      await new Promise((r) => setTimeout(r, 100));
+                    }
+                    window.scrollTo(0, 0);
+                  });
+                  await page.waitForLoadState('networkidle');
+                  await page.waitForTimeout(500);
+                  const actual = await page.evaluate(() => document.documentElement.dataset.theme);
+                  if (actual !== theme) {
+                    console.log(`FAIL ${label}: rendered in the "${actual}" theme`);
+                    failures++;
+                  }
+                  const {violations} = await new AxeBuilder({page})
+                    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+                    .analyze();
+                  if (violations.length === 0) {
+                    console.log(`ok   ${label}`);
+                    continue;
+                  }
+                  failures += violations.length;
+                  console.log(`FAIL ${label}: ${violations.length} violation(s)`);
+                  for (const v of violations) {
+                    console.log(`  - ${v.id} (${v.impact}): ${v.help} ${v.helpUrl}`);
+                    for (const n of v.nodes.slice(0, 5)) {
+                      console.log(`      ${n.target.join(' ')}`);
+                    }
+                  }
+                }
+                await context.close();
+              }
+            }
+          } finally {
+            await browser.close();
+          }
+          if (failures) {
+            console.log(`\n${failures} accessibility problem(s) found.`);
+            process.exit(1);
+          }
+          console.log('\nNo accessibility violations.');
+          EOF
+          node .a11y/run.mjs
