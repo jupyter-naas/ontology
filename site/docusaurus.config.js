@@ -14,8 +14,8 @@ const search = require("./config/search");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "NaasAI Ontology",
-  tagline: "Comprehensive semantic framework incorporating BFO and CCO, extended through domain-specific and application-level ontologies for AI-powered knowledge management.",
+  title: "Naas Ontology",
+  tagline: "Classes and properties of BFO, CCO and ABI: definitions, hierarchy and IRIs.",
   favicon: "img/favicon.ico",
 
   // Production url of the site
