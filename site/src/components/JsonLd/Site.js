@@ -15,7 +15,8 @@ import JsonLd from './index';
 
 export default function SiteJsonLd() {
   const {metadata} = useDoc();
-  const termSet = jsonld.sets[metadata.permalink];
+  // Index docs keep a trailing slash in their permalink (`/cco/`).
+  const termSet = jsonld.sets[metadata.permalink.replace(/\/+$/, '')];
   const graph = termSet ? [...jsonld.site, termSet] : jsonld.site;
   return <JsonLd data={{'@context': 'https://schema.org', '@graph': graph}} />;
 }
