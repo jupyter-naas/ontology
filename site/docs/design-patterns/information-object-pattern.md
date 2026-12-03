@@ -38,9 +38,9 @@ Use the CCO Information Object pattern where:
 ## Implementation
 
 ### Core Classes
-- **[Information Object](/cco/InformationObject)** - Abstract information content
+- **[Information Object](/cco/information-content-entity)** - Abstract information content
 - **Information Bearing Entity** - Material objects that bear information
-- **[Document](/cco/Document)** - Specific type of information bearer
+- **Document** - Specific type of information bearer
 
 ### Key Relations
 - `cco:concretizes` - Information Bearing Entity concretizes Information Content Entity
@@ -129,14 +129,14 @@ abi:ProcessLog a cco:InformationContentEntity ;
 ## Related Patterns
 
 - [Agent-Role Pattern](/design-patterns/agent-role-pattern)
-- [Event-Process Pattern](/design-patterns/event-process-pattern)
-- [Quality-Measurement Pattern](/design-patterns/quality-measurement-pattern)
+- Event-Process Pattern
+- Quality-Measurement Pattern
 
 ## See Also
 
-- [Information Object](/cco/InformationObject) - CCO Information Object class
-- [Plan](/cco/Plan) - CCO Plan as information object
-- [Message](/abi/Message) - ABI Message as information content
+- [Information Object](/cco/information-content-entity) - CCO Information Object class
+- [Plan](/cco/plan) - CCO Plan as information object
+- Message - ABI Message as information content
 
 ## Learn more on docs.naas.ai
 

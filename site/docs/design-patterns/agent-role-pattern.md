@@ -37,9 +37,9 @@ Use the CCO Agent-Role pattern where:
 ## Implementation
 
 ### Core Classes
-- **[Agent](/cco/Agent)** - Entity capable of performing actions
-- **[Role](/cco/Role)** - Realizable entity that defines responsibilities
-- **[Act](/cco/Act)** - Process that realizes roles
+- **[Agent](/cco/agent)** - Entity capable of performing actions
+- **[Role](/bfo/role)** - Realizable entity that defines responsibilities
+- **[Act](/cco/act)** - Process that realizes roles
 
 ### Key Relations
 - `cco:bearer_of` - Agent bears Role
@@ -93,9 +93,9 @@ abi:ModelTrainingAct a cco:Act ;
 
 ## See Also
 
-- [Agent](/cco/Agent) - CCO Agent class
-- [Role](/cco/Role) - CCO Role class  
-- [AIAgent](/abi/AIAgent) - ABI AI Agent extension
+- [Agent](/cco/agent) - CCO Agent class
+- [Role](/bfo/role) - BFO Role class  
+- [AIAgent](/abi/agent) - ABI AI Agent extension
 
 ## Learn more on docs.naas.ai
 

@@ -1,0 +1,94 @@
+name: Links (weekly, external)
+
+# Weekly check of external links (CCO, OBO PURLs, w3.org, GitHub, ...).
+# Never blocks a PR. On failures it opens (or updates) a single issue labelled
+# `link-check`. Needs no secrets: GITHUB_TOKEN with issues: write is enough.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  external-links:
+    name: External links
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - name: Build site
+        env:
+          LINKS_SEVERITY: warn
+        run: |
+          npm ci
+          npm run generate
+          npm --prefix site ci
+          npm --prefix site run build
+          rm -rf build && cp -r site/build build
+
+      - name: Restore lychee cache
+        uses: actions/cache@v4
+        with:
+          path: .lycheecache
+          key: lychee-weekly-${{ github.run_id }}
+          restore-keys: lychee-weekly-
+
+      - name: Check external links
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config lychee.toml
+            --scheme http --scheme https
+            --no-progress
+            --format markdown
+            --output lychee-report.md
+            'build/**/*.html'
+          fail: false
+          jobSummary: true
+
+      - name: Open or update the link-check issue
+        if: steps.lychee.outputs.exit_code != 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create link-check --repo "$REPO" --color d93f0b \
+            --description "Broken external links found by the weekly check" 2>/dev/null || true
+          {
+            echo "The weekly external link check found broken links ([run]($RUN_URL))."
+            echo
+            cat lychee-report.md
+          } > issue-body.md
+          existing=$(gh issue list --repo "$REPO" --label link-check --state open \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$REPO" --body-file issue-body.md
+          else
+            gh issue create --repo "$REPO" --label link-check \
+              --title "Broken external links (weekly check)" --body-file issue-body.md
+          fi
+
+      - name: Close the link-check issue when everything is fine
+        if: steps.lychee.outputs.exit_code == 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for n in $(gh issue list --repo "$REPO" --label link-check --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$REPO" --comment "All external links resolved in the latest weekly check."
+          done

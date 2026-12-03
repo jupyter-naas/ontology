@@ -1,0 +1,83 @@
+name: Links
+
+# Internal link guardrail for pull requests.
+#
+# Design (kept off the critical path):
+#  - Docusaurus itself throws on broken internal links/Markdown links
+#    (site/config/build.js), so the regular "Build site" job already fails on
+#    them.
+#  - This job additionally runs lychee, offline, on the *built HTML*. That
+#    catches what Docusaurus cannot see (raw <a>/<img> in MDX components,
+#    static assets, generated pages) and gives one full report instead of
+#    stopping at the first failure. External links are NOT checked here; they
+#    are checked weekly (links-weekly.yml) and never block a PR.
+#  - It builds once, in parallel with ci.yml, so PR wall-clock time does not
+#    grow. It skips the generator unit tests (ci.yml runs them) and sets
+#    LINKS_SEVERITY=warn so the build reaches lychee even when links are
+#    broken; lychee is then the gate.
+#  - Only runs when something that can change links is touched.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "epic/**"
+    paths:
+      - "site/docs/**"
+      - "site/src/**"
+      - "site/static/**"
+      - "site/config/**"
+      - "site/docusaurus.config.js"
+      - "site/sidebars.js"
+      - "generator/**"
+      - "scripts/**"
+      - "abi.lock"
+      - "lychee.toml"
+      - ".github/workflows/links.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: links-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  internal-links:
+    name: Internal links
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - name: Build site (no generator tests; Docusaurus link errors downgraded to warnings)
+        env:
+          LINKS_SEVERITY: warn
+        run: |
+          npm ci
+          npm run generate
+          npm --prefix site ci
+          npm --prefix site run build
+          rm -rf build && cp -r site/build build
+
+      - name: Check internal links (offline)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config lychee.toml
+            --offline
+            --no-progress
+            --format markdown
+            --output lychee-report.md
+            'build/**/*.html'
+          fail: true
+          jobSummary: true
