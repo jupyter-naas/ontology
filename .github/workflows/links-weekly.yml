@@ -54,9 +54,9 @@ jobs:
             --config lychee.toml
             --scheme http --scheme https
             --no-progress
-            --format markdown
-            --output lychee-report.md
             'build/**/*.html'
+          format: markdown
+          output: lychee/out.md
           fail: false
           jobSummary: true
 
@@ -72,7 +72,7 @@ jobs:
           {
             echo "The weekly external link check found broken links ([run]($RUN_URL))."
             echo
-            cat lychee-report.md
+            cat lychee/out.md
           } > issue-body.md
           existing=$(gh issue list --repo "$REPO" --label link-check --state open \
             --json number --jq '.[0].number // empty')
