@@ -38,6 +38,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import enrich  # noqa: E402  (Used in ABI, overrides, robots, #15)
 import jsonld  # noqa: E402  (JSON-LD, #11)
 import llms  # noqa: E402
 import meta  # noqa: E402
@@ -819,6 +820,7 @@ def generate(site: Site, docs_dir: Path, data_dir: Path) -> dict[str, dict[str, 
         page = render_page(site, term, data, position, metas[str(term.iri)])
         if term.kind == "class":
             page = add_class_graph(builder, term, data, data_dir, page)
+        page = enrich.apply(builder, term, data, page)
         if children:
             folder = directory / term.slug
             write(folder / f"{term.slug}.mdx", page)
@@ -844,6 +846,7 @@ def generate(site: Site, docs_dir: Path, data_dir: Path) -> dict[str, dict[str, 
             s = stats[onto.key]
             write(root / "index.mdx", landing_page(onto, s["class"], s["property"]))
 
+    enrich.finish(builder, data_dir)
     write_json(data_dir / "terms.json", dict(sorted(index.items())))
     jsonld.write_site_data(site.config.ontologies, data_dir)  # site-wide JSON-LD (#11)
     print(f"metadata: {meta.uniqueness_stats(metas)}", file=sys.stderr)
