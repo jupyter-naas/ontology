@@ -11,14 +11,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import json  # noqa: E402
+import tempfile  # noqa: E402
+
 from slugs import (  # noqa: E402
     SlugTerm,
     assign_slugs,
     base_slug,
     pick_label,
+    read_lock,
     short_hash,
     slugify,
     split_local_name,
+    update_lock,
+    write_lock,
 )
 
 
@@ -131,6 +137,105 @@ class TestAssignSlugs(unittest.TestCase):
     def test_order_independent(self) -> None:
         terms = [term(f"http://x/{i}", "Same" if i % 2 else f"T{i}") for i in range(20)]
         self.assertEqual(assign_slugs(terms), assign_slugs(list(reversed(terms))))
+
+
+def locked(terms: list[SlugTerm], lock: dict | None = None) -> tuple[dict[str, str], dict]:
+    """One generator run: slugs with the lock, then the next lock."""
+    lock = lock or {}
+    slugs = assign_slugs(terms, lock=lock)
+    return slugs, update_lock(lock, terms, slugs, {})
+
+
+class TestSlugLock(unittest.TestCase):
+    def test_empty_lock_gives_the_same_slugs(self) -> None:
+        terms = [term("http://x/1", "Part"), term("http://x/2", "part", kind="property"), term("http://x/3", "Act")]
+        self.assertEqual(assign_slugs(terms, lock={}), assign_slugs(terms))
+
+    def test_lock_entries(self) -> None:
+        _, lock = locked([term("http://x/1", "Information Content Entity")])
+        self.assertEqual(
+            lock,
+            {
+                "http://x/1": {
+                    "ontology": "cco",
+                    "slug": "information-content-entity",
+                    "label": "Information Content Entity",
+                    "parent": None,
+                    "previous": [],
+                }
+            },
+        )
+
+    def test_new_term_never_takes_a_published_slug(self) -> None:
+        _, lock = locked([term("http://x/1", "Act")])
+        slugs, _ = locked([term("http://x/1", "Act"), term("http://x/0", "Act")], lock)
+        self.assertEqual(slugs["http://x/1"], "act")
+        self.assertEqual(slugs["http://x/0"], f"act-{short_hash('http://x/0')}")
+
+    def test_kind_suffix_uses_the_locked_holder_kind(self) -> None:
+        _, lock = locked([term("http://x/1", "Part")])
+        slugs, _ = locked([term("http://x/1", "Part"), term("http://x/2", "part", kind="property")], lock)
+        self.assertEqual(slugs, {"http://x/1": "part", "http://x/2": "part-property"})
+
+    def test_collision_suffix_is_kept_when_the_other_term_disappears(self) -> None:
+        slugs, lock = locked([term("http://x/1", "Act"), term("http://x/2", "Act")])
+        slugs2, lock2 = locked([term("http://x/2", "Act")], lock)
+        self.assertEqual(slugs2["http://x/2"], slugs["http://x/2"])
+        self.assertTrue(lock2["http://x/1"]["removed"])
+        self.assertEqual(lock2["http://x/1"]["slug"], slugs["http://x/1"])
+
+    def test_label_change_moves_the_slug_and_records_the_old_path(self) -> None:
+        _, lock = locked([term("http://x/1", "Old name")])
+        slugs, lock = locked([term("http://x/1", "New name")], lock)
+        self.assertEqual(slugs["http://x/1"], "new-name")
+        self.assertEqual(lock["http://x/1"]["previous"], ["/cco/old-name"])
+        # The old slug stays reserved for that term.
+        slugs, _ = locked([term("http://x/1", "New name"), term("http://x/2", "Old name")], lock)
+        self.assertEqual(slugs["http://x/2"], f"old-name-{short_hash('http://x/2')}")
+
+    def test_label_change_back_reclaims_the_old_slug(self) -> None:
+        _, lock = locked([term("http://x/1", "Old name")])
+        _, lock = locked([term("http://x/1", "New name")], lock)
+        slugs, lock = locked([term("http://x/1", "Old name")], lock)
+        self.assertEqual(slugs["http://x/1"], "old-name")
+        self.assertEqual(lock["http://x/1"]["previous"], ["/cco/new-name"])
+
+    def test_case_only_label_change_keeps_the_slug(self) -> None:
+        _, lock = locked([term("http://x/1", "information content entity")])
+        slugs, lock = locked([term("http://x/1", "Information Content Entity")], lock)
+        self.assertEqual(slugs["http://x/1"], "information-content-entity")
+        self.assertEqual(lock["http://x/1"]["previous"], [])
+
+    def test_ontology_move_records_the_old_path(self) -> None:
+        _, lock = locked([term("http://x/1", "Brand", ontology="abi")])
+        slugs, lock = locked([term("http://x/1", "Brand", ontology="applications")], lock)
+        self.assertEqual(slugs["http://x/1"], "brand")
+        self.assertEqual(lock["http://x/1"]["ontology"], "applications")
+        self.assertEqual(lock["http://x/1"]["previous"], ["/abi/brand"])
+
+    def test_removed_term_comes_back_with_its_slug(self) -> None:
+        slugs, lock = locked([term("http://x/1", "Act"), term("http://x/2", "Act")])
+        _, lock = locked([term("http://x/2", "Act")], lock)
+        again, lock = locked([term("http://x/1", "Act"), term("http://x/2", "Act")], lock)
+        self.assertEqual(again, slugs)
+        self.assertNotIn("removed", lock["http://x/1"])
+
+    def test_lock_is_order_independent(self) -> None:
+        _, lock = locked([term("http://x/1", "Act")])
+        terms = [term(f"http://x/{i}", "Act" if i % 2 else f"T{i}") for i in range(10)]
+        self.assertEqual(assign_slugs(terms, lock=lock), assign_slugs(list(reversed(terms)), lock=lock))
+
+    def test_read_write_round_trip(self) -> None:
+        _, lock = locked([term("http://x/2", "B"), term("http://x/1", "A")])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "slugs.lock.json"
+            self.assertEqual(read_lock(path), {})
+            write_lock(path, lock)
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(json.loads(text), lock)
+            self.assertEqual(read_lock(path), lock)
+            self.assertLess(text.index("http://x/1"), text.index("http://x/2"))
+            self.assertEqual(len(text.splitlines()), 4)  # one line per term
 
 
 if __name__ == "__main__":

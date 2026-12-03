@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "description": "Pages Functions run only on these paths (ADR 0001 D6/D7). Legacy term URLs: /{abi,bfo,cco}/{Continuant,Occurrent}, plus lowercase variants (bare /bfo/continuant and /bfo/occurrent are static pages). #14 adds the IRI namespaces.",
+  "include": [
+    "/abi/Continuant",
+    "/abi/Continuant/*",
+    "/abi/Occurrent",
+    "/abi/Occurrent/*",
+    "/bfo/Continuant",
+    "/bfo/Continuant/*",
+    "/bfo/Occurrent",
+    "/bfo/Occurrent/*",
+    "/cco/Continuant",
+    "/cco/Continuant/*",
+    "/cco/Occurrent",
+    "/cco/Occurrent/*",
+    "/abi/continuant",
+    "/abi/continuant/*",
+    "/abi/occurrent",
+    "/abi/occurrent/*",
+    "/bfo/continuant/*",
+    "/bfo/occurrent/*",
+    "/cco/continuant",
+    "/cco/continuant/*",
+    "/cco/occurrent",
+    "/cco/occurrent/*"
+  ],
+  "exclude": []
+}

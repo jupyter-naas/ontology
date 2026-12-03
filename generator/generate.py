@@ -38,7 +38,8 @@ from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from slugs import SlugTerm, assign_slugs, local_name, pick_label  # noqa: E402
+import redirects  # noqa: E402
+from slugs import SlugTerm, assign_slugs, local_name, pick_label, read_lock  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 JSON_SCHEMA_VERSION = 1
@@ -244,6 +245,7 @@ class Site:
         self.file_graphs: dict[str, Graph] = {}
         self.terms: dict[URIRef, Term] = {}
         self._label_cache: dict[URIRef, str] = {}
+        self.slug_lock = read_lock(redirects.SLUG_LOCK)  # D5, written back by redirects.finish
 
     # ---- loading -------------------------------------------------------
 
@@ -297,7 +299,8 @@ class Site:
         for term in self.terms.values():
             term.label = self.term_label(term.iri)
         slugs = assign_slugs(
-            SlugTerm(str(t.iri), t.ontology.key, t.label, t.kind, t.module) for t in self.terms.values()
+            (SlugTerm(str(t.iri), t.ontology.key, t.label, t.kind, t.module) for t in self.terms.values()),
+            lock=self.slug_lock,
         )
         for term in self.terms.values():
             term.slug = slugs[str(term.iri)]
@@ -917,6 +920,7 @@ def main() -> None:
     site = Site(args.abi, load_config(args.config), lock)
     site.load()
     stats = generate(site, args.out_docs, args.out_data)
+    redirects.finish(site, args.out_docs)  # slug lock + legacy redirects (#6)
     for key, counts in stats.items():
         print(f"generated {key}: {counts['class']} classes, {counts['property']} properties", file=sys.stderr)
 
