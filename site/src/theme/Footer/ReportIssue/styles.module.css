@@ -1,0 +1,25 @@
+/* After docs.naas.ai's `.docs-report` (naas_docs/src/index.css). */
+.report {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition: color 0.12s ease;
+}
+
+.report:hover {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+
+.report:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}

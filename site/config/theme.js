@@ -83,14 +83,7 @@ const fontFamily = {
   mono: ["JetBrains Mono", "ui-monospace", "monospace"],
 };
 
-// Announcement bar for work in progress
-const announcementBar = {
-  id: "wip_announcement",
-  content:
-    '🚧 This ontology documentation is currently <strong>Work in Progress</strong> - Content and structure may change frequently',
-  backgroundColor: "#fff3cd",
-  textColor: "#856404",
-  isCloseable: true,
-};
+// No announcement bar: the "Work in Progress" banner was removed in #7.
+// docusaurus.config.js still reads `theme.announcementBar`, which is undefined.
 
-module.exports = {presetTheme, colorMode, prism, fontFamily, announcementBar};
+module.exports = {presetTheme, colorMode, prism, fontFamily};
