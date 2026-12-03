@@ -44,6 +44,7 @@ import jsonld  # noqa: E402  (JSON-LD, #11)
 import llms  # noqa: E402
 import meta  # noqa: E402
 import redirects  # noqa: E402
+import related_docs  # noqa: E402  (docs.naas.ai links, #16)
 from graph import add_class_graph  # noqa: E402
 from slugs import SlugTerm, assign_slugs, local_name, pick_label, read_lock  # noqa: E402
 from templates import term_page  # noqa: E402  (page template, #8)
@@ -823,6 +824,7 @@ def generate(site: Site, docs_dir: Path, data_dir: Path) -> dict[str, dict[str, 
         if term.kind == "class":
             page = add_class_graph(builder, term, data, data_dir, page)
         page = enrich.apply(builder, term, data, page)
+        page = related_docs.wire(page, data["iri"])  # docs.naas.ai links (#16)
         if children:
             folder = directory / term.slug
             write(folder / f"{term.slug}.mdx", page)

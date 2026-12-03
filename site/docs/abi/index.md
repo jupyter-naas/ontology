@@ -83,3 +83,9 @@ A term without a definition, that no other ABI file uses, has only a label and a
 - [Domain-level ontologies](/ontology-essentials/domain-level): how ABI models a domain.
 - [Process-centric routing](/ontology-essentials/process-routing): AI routing based on cognitive processes.
 - [Common Core Ontologies](/cco): the mid-level classes ABI extends.
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

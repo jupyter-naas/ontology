@@ -330,3 +330,9 @@ Domain ontologies provide the specialized foundation for:
 ---
 
 *Domain ontologies provide the specialized concepts needed for AI-powered knowledge management while maintaining systematic grounding in BFO and CCO foundations.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

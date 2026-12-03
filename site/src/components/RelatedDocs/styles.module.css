@@ -1,0 +1,67 @@
+/* "Learn more on docs.naas.ai" links (#16): one bordered list, square
+   corners and design tokens from site/src/css/tokens.css (ADR 0001, D8). */
+
+.related {
+  margin: 0 0 2rem;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+}
+
+.item + .item {
+  border-top: 1px solid hsl(var(--border));
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: hsl(var(--foreground));
+}
+
+.link:hover {
+  text-decoration: none;
+}
+
+.link:hover .title {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+}
+
+.title {
+  font-weight: 500;
+  color: var(--ifm-color-primary);
+}
+
+.description {
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+
+.host {
+  flex-shrink: 0;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (max-width: 576px) {
+  .host {
+    display: none;
+  }
+}

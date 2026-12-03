@@ -78,3 +78,9 @@ From the CCO `.ttl` files in the ABI repository, at the revision this site was b
 - [Mid-level ontology](/ontology-essentials/mid-level): how ABI applies CCO.
 - [Basic Formal Ontology](/bfo): the top-level classes CCO extends.
 - [ABI](/abi): the classes ABI adds on top of CCO.
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

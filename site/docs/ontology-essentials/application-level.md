@@ -376,3 +376,9 @@ The application layer provides the foundation for:
 ---
 
 *The application layer bridges ontological concepts with practical implementation requirements, enabling the deployment of semantic systems in production environments.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

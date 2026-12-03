@@ -380,3 +380,9 @@ BFO-based framework ensures systematic and consistent routing across all scenari
 ---
 
 *Process-centric routing transforms AI interaction from tool selection to cognitive need specification, enabling more natural and effective human-AI collaboration grounded in formal ontological principles.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />
