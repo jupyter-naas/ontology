@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Naas Ontology",
   "scripts": {
-    "build": "npm run test:generator && npm run generate && cd site && npm ci && npm run build && cd .. && rm -rf build && cp -r site/build ./build",
+    "build": "npm run test:generator && npm run generate && cd site && npm ci && NODE_OPTIONS=--max-old-space-size=4096 npm run build && cd .. && rm -rf build && cp -r site/build ./build",
     "generate": "bash scripts/generate.sh",
     "test:generator": "python3 -m unittest discover -s generator/tests",
     "check:redirects": "node scripts/check-redirects.mjs",
