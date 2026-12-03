@@ -248,3 +248,9 @@ The BFO foundation provides the systematic basis for:
 ---
 
 *BFO provides the rigorous ontological foundation that ensures consistency and interoperability across all levels of the Naas Ontology.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

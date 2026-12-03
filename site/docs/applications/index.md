@@ -85,3 +85,9 @@ No. Their ontology files describe individual models (one entry per model version
 - [ABI](/abi): the core classes the modules extend.
 - [Application-level ontologies](/ontology-essentials/application-level): how application ontologies are designed.
 - [Design patterns](/category/design-patterns): reusable modeling patterns.
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

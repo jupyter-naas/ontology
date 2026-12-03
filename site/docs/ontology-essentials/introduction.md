@@ -105,3 +105,9 @@ Each ABI module ships its own ontology files next to its code:
 3. **[Domain-level](/ontology-essentials/domain-level)**: ABI's domain ontologies.
 4. **[Application-level](/ontology-essentials/application-level)**: ontologies of integrations and data sources.
 5. **[Process-centric routing](/ontology-essentials/process-routing)**: routing AI work by process type.
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

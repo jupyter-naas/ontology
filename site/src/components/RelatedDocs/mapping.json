@@ -1,0 +1,138 @@
+{
+  "docs": {
+    "ontology-system": {
+      "title": "Ontology system",
+      "href": "https://docs.naas.ai/architecture/ontology-system",
+      "description": "How ABI uses BFO, the 7 Buckets and its layered ontology stack"
+    },
+    "ontology-hierarchy": {
+      "title": "The ontology hierarchy",
+      "href": "https://docs.naas.ai/architecture/ontology-system#the-ontology-hierarchy",
+      "description": "BFO top level, CCO mid level, domain level and module ontologies in ABI"
+    },
+    "continuants-vs-occurrents": {
+      "title": "Continuants vs. occurrents",
+      "href": "https://docs.naas.ai/architecture/ontology-system#continuants-vs-occurrents",
+      "description": "Why ABI separates things that persist from things that happen"
+    },
+    "ontologies": {
+      "title": "Ontologies",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/ontologies-overview",
+      "description": "How a module's Turtle files reach the schema graph"
+    },
+    "creating-an-ontology": {
+      "title": "Create an ontology",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/creating-an-ontology",
+      "description": "Write a module ontology in Turtle on top of BFO and CCO"
+    },
+    "seven-buckets": {
+      "title": "The seven buckets",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/creating-an-ontology#the-seven-buckets",
+      "description": "Which abi: class to subclass for each BFO bucket"
+    },
+    "import-an-ontology": {
+      "title": "Import an ontology",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/import-an-ontology",
+      "description": "Load an existing .ttl file into a module or a Nexus workspace"
+    },
+    "enable-ontology": {
+      "title": "Enable an ontology in a workspace",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/enable-ontology",
+      "description": "Choose which ontologies a Nexus workspace uses"
+    },
+    "knowledge-graph": {
+      "title": "Knowledge graph",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/graph-overview",
+      "description": "Named graphs, the schema graph and the triple store backends"
+    },
+    "add-data": {
+      "title": "Add data to the knowledge graph",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/add-data",
+      "description": "Insert individuals typed with ontology classes"
+    },
+    "explore-the-graph": {
+      "title": "Explore the graph",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/explore-the-graph",
+      "description": "Browse classes and individuals, colored by BFO bucket"
+    },
+    "manage-graphs": {
+      "title": "Manage graphs",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/manage-graphs",
+      "description": "Grant workspaces read and write access to named graphs"
+    },
+    "sparql": {
+      "title": "Query with SPARQL",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/sparql_query_template_system",
+      "description": "Run queries and turn SPARQL templates into agent tools"
+    },
+    "creating-a-pipeline": {
+      "title": "Create a pipeline",
+      "href": "https://docs.naas.ai/capabilities/build/knowledge-graph/creating-a-pipeline",
+      "description": "Map source data to ontology classes and write triples"
+    },
+    "creating-an-agent": {
+      "title": "Create an agent",
+      "href": "https://docs.naas.ai/capabilities/build/agents/creating-an-agent",
+      "description": "Build an ABI agent, its tools and its routing intents"
+    },
+    "onto2py": {
+      "title": "onto2py: ontology-to-Python code generation",
+      "href": "https://docs.naas.ai/capabilities/release-notes/onto2py-ontology-to-python-codegen",
+      "description": "Typed Python classes generated from OWL Turtle files"
+    }
+  },
+  "pages": {
+    "/": ["ontology-system", "ontologies", "creating-an-ontology", "import-an-ontology", "enable-ontology"],
+    "/ontology-essentials/top-level": ["ontology-system", "seven-buckets", "continuants-vs-occurrents"],
+    "/ontology-essentials/mid-level": ["ontology-hierarchy", "import-an-ontology", "creating-an-ontology"],
+    "/ontology-essentials/domain-level": ["creating-an-ontology", "ontologies", "enable-ontology"],
+    "/ontology-essentials/application-level": ["enable-ontology", "creating-a-pipeline", "sparql", "onto2py"],
+    "/ontology-essentials/process-routing": ["creating-an-agent", "sparql", "continuants-vs-occurrents"],
+    "/design-patterns/agent-role-pattern": ["creating-an-agent", "seven-buckets", "add-data"],
+    "/design-patterns/information-object-pattern": ["knowledge-graph", "add-data", "onto2py"],
+    "/design-patterns/organization-structure-pattern": ["creating-an-ontology", "add-data", "sparql"],
+    "/design-patterns/realizable-entity-pattern": ["seven-buckets", "continuants-vs-occurrents", "creating-an-ontology"],
+    "/guides/modeling-conventions": ["creating-an-ontology", "seven-buckets", "onto2py"],
+    "/reference/glossary": ["ontology-system", "knowledge-graph"],
+    "/reference/prefixes": ["creating-an-ontology", "sparql"],
+    "/bfo": ["ontology-system", "seven-buckets", "continuants-vs-occurrents", "creating-an-ontology"],
+    "/cco": ["ontology-hierarchy", "creating-an-ontology", "import-an-ontology"],
+    "/abi": ["ontologies", "creating-an-ontology", "enable-ontology", "onto2py", "sparql"],
+    "/applications": ["creating-a-pipeline", "import-an-ontology", "enable-ontology", "add-data"]
+  },
+  "terms": {
+    "http://purl.obolibrary.org/obo/BFO_0000001": ["ontology-system", "ontology-hierarchy"],
+    "http://purl.obolibrary.org/obo/BFO_0000002": ["continuants-vs-occurrents", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000003": ["continuants-vs-occurrents", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000040": ["seven-buckets", "continuants-vs-occurrents"],
+    "http://purl.obolibrary.org/obo/BFO_0000029": ["seven-buckets", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000015": ["seven-buckets", "continuants-vs-occurrents"],
+    "http://purl.obolibrary.org/obo/BFO_0000008": ["seven-buckets", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000031": ["seven-buckets", "continuants-vs-occurrents"],
+    "http://purl.obolibrary.org/obo/BFO_0000019": ["seven-buckets", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000017": ["seven-buckets", "continuants-vs-occurrents"],
+    "http://purl.obolibrary.org/obo/BFO_0000023": ["seven-buckets", "ontology-system"],
+    "http://purl.obolibrary.org/obo/BFO_0000016": ["seven-buckets", "ontology-system"],
+    "https://www.commoncoreontologies.org/ont00000958": ["ontology-system", "seven-buckets", "add-data"],
+    "https://www.commoncoreontologies.org/ont00001017": ["ontology-system", "creating-an-agent"],
+    "https://www.commoncoreontologies.org/ont00001180": ["ontology-system", "add-data"],
+    "https://www.commoncoreontologies.org/ont00000443": ["ontology-system", "add-data"],
+    "https://www.commoncoreontologies.org/ont00001262": ["ontology-system", "add-data"],
+    "https://www.commoncoreontologies.org/ont00000005": ["continuants-vs-occurrents", "ontology-system"],
+    "https://www.commoncoreontologies.org/ont00000974": ["ontology-system", "sparql"],
+    "http://ontology.naas.ai/abi/Process": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/TemporalRegion": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/MaterialEntity": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/Person": ["seven-buckets", "add-data"],
+    "http://ontology.naas.ai/abi/Organization": ["ontology-system", "add-data"],
+    "http://ontology.naas.ai/abi/Site": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/GenericallyDependentContinuant": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/Quality": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/Role": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/Disposition": ["seven-buckets", "creating-an-ontology"],
+    "http://ontology.naas.ai/abi/TemplatableSparqlQuery": ["sparql", "ontology-system"],
+    "http://ontology.naas.ai/abi/DataSource": ["creating-a-pipeline", "add-data"],
+    "http://ontology.naas.ai/nexus/Ontology": ["ontologies", "import-an-ontology", "enable-ontology"],
+    "http://ontology.naas.ai/nexus/KnowledgeGraph": ["knowledge-graph", "manage-graphs", "explore-the-graph"]
+  }
+}

@@ -90,3 +90,9 @@ A BFO term that no ABI file uses outside BFO and CCO has nothing to add to the o
 - [Top-level ontology](/ontology-essentials/top-level): how ABI applies BFO and the seven buckets.
 - [Common Core Ontologies](/cco): mid-level classes defined on top of BFO.
 - [Process-centric routing](/ontology-essentials/process-routing): routing AI work by BFO process type.
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />
