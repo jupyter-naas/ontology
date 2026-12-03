@@ -131,27 +131,32 @@ def graph_path(data_dir: Path, ontology: str, slug: str) -> Path:
     return data_dir / GRAPH_DIR / ontology / f"{slug}.json"
 
 
-def with_graph_block(page: str, ontology: str, slug: str, title: str) -> str:
-    """Add the `<OntologyGraph>` import and a "Hierarchy" section to a class
-    page rendered by `generate.render_page`: imports right after the front
-    matter, the section right after the summary table (before the first `##`
-    heading that follows it)."""
+def with_graph_block(page: str, ontology: str, slug: str, title: str, has_more: bool = False) -> str:
+    """Plug the `<OntologyGraph>` diagram into the "Hierarchy" slot of the
+    class template (#8): add the imports right after the front matter and
+    pass a `renderHierarchy` render prop to `<OntologyClass>`.
+
+    When the diagram hides subclasses behind a "+N more" node (`has_more`),
+    the template's full static list is kept below the diagram, collapsed,
+    under the `#subclasses` anchor that node links to."""
     imports = (
         f"{COMPONENT_IMPORT}\n"
         f"import hierarchy from '@site/src/data/ontology/{GRAPH_DIR}/{ontology}/{slug}.json';\n\n"
     )
     caption = f"Position of {title} in the class hierarchy: its ancestors and direct subclasses."
-    section = (
-        "## Hierarchy\n\n"
-        f"<OntologyGraph data={{hierarchy}} title={{{_js_string(caption)}}} />\n\n"
-    )
+    graph = f"<OntologyGraph data={{hierarchy}} title={{{_js_string(caption)}}} />"
+    if has_more:
+        body = (
+            f"<>{graph}<details id=\"subclasses\"><summary>All subclasses</summary>{{fallback}}</details></>"
+        )
+    else:
+        body = graph
+    tag = "<OntologyClass data={data} />"
+    if tag not in page:
+        raise ValueError("class page has no <OntologyClass data={data} /> element to wire the diagram into")
+    page = page.replace(tag, f"<OntologyClass data={{data}} renderHierarchy={{({{fallback}}) => ({body})}} />", 1)
     end_front = page.index("\n---\n", 4) + len("\n---\n")
-    page = page[:end_front] + "\n" + imports + page[end_front:].lstrip("\n")
-    table = page.index("\n| IRI |")
-    nxt = page.find("\n## ", table)
-    if nxt == -1:
-        return page.rstrip("\n") + "\n\n" + section
-    return page[: nxt + 1] + section + page[nxt + 1 :]
+    return page[:end_front] + "\n" + imports + page[end_front:].lstrip("\n")
 
 
 def _js_string(text: str) -> str:
@@ -193,4 +198,5 @@ def add_class_graph(builder: Any, term: Any, data: dict[str, Any], data_dir: Pat
     text = json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
     title = data["label"][:1].upper() + data["label"][1:]
-    return with_graph_block(page, term.ontology.key, term.slug, title)
+    has_more = any(node.get("role") == "more" for node in graph["nodes"])
+    return with_graph_block(page, term.ontology.key, term.slug, title, has_more)

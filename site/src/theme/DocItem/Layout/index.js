@@ -4,6 +4,8 @@
  * (<DocBreadcrumbs>) is not rendered: <OntologyClass> renders the full
  * primary-parent breadcrumb in its header instead (ADR 0001, D3), which can
  * cross ontologies (CCO class > BFO ancestors). Other pages are unchanged.
+ * Change (EPIC #1 wiring): "Report an issue" (#7) sits under the desktop
+ * table of contents, as on docs.naas.ai.
  */
 import React from 'react';
 import clsx from 'clsx';
@@ -18,6 +20,7 @@ import DocItemTOCDesktop from '@theme/DocItem/TOC/Desktop';
 import DocItemContent from '@theme/DocItem/Content';
 import DocBreadcrumbs from '@theme/DocBreadcrumbs';
 import ContentVisibility from '@theme/ContentVisibility';
+import ReportIssue from '@theme/Footer/ReportIssue';
 import {useOntologyTerm} from '../termContext';
 import styles from './styles.module.css';
 
@@ -59,7 +62,12 @@ export default function DocItemLayout({children}) {
           <DocItemPaginator />
         </div>
       </div>
-      {docTOC.desktop && <div className="col col--3">{docTOC.desktop}</div>}
+      {docTOC.desktop && (
+        <div className="col col--3">
+          {docTOC.desktop}
+          <ReportIssue title={metadata.title} className={styles.tocReportIssue} />
+        </div>
+      )}
     </div>
   );
 }

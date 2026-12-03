@@ -15,3 +15,11 @@
     max-width: 75% !important;
   }
 }
+
+/* "Report an issue" under the desktop table of contents (docs.naas.ai). */
+.tocReportIssue {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  padding-left: var(--ifm-toc-padding-horizontal, 0.5rem);
+  font-size: 13px;
+}

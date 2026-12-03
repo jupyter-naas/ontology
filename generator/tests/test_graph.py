@@ -100,34 +100,36 @@ title: "X"
 slug: "/cco/x"
 ---
 
-{/* Generated. */}
+import OntologyClass, {tocFor} from "@site/src/components/OntologyClass";
+import data from "@site/src/data/ontology/_pages/cco/x.json";
 
-**X** is a class.
+export const toc = tocFor(data);
 
-| | |
-|---|---|
-| IRI | `ex:X` |
+export const ontologyTerm = data;
 
-## Parent classes
-
-- [A](/cco/a)
-
-## Source
-
-Declared somewhere.
+<OntologyClass data={data} />
 """
 
 
 class TestGraphBlock(unittest.TestCase):
-    def test_imports_after_front_matter_and_section_after_table(self) -> None:
+    def test_imports_after_front_matter_and_graph_in_hierarchy_slot(self) -> None:
         out = with_graph_block(PAGE, "cco", "x", "X")
         self.assertIn("---\n\nimport OntologyGraph from '@site/src/components/OntologyGraph';\n", out)
         self.assertIn("import hierarchy from '@site/src/data/ontology/_graph/cco/x.json';", out)
-        self.assertLess(out.index("| IRI |"), out.index("## Hierarchy"))
-        self.assertLess(out.index("## Hierarchy"), out.index("## Parent classes"))
-        self.assertIn("<OntologyGraph data={hierarchy} title={", out)
-        # The rest of the page is unchanged.
-        self.assertEqual(out.count("## Source"), 1)
+        self.assertIn("<OntologyClass data={data} renderHierarchy={({fallback}) => (<OntologyGraph data={hierarchy} title={", out)
+        self.assertNotIn("<OntologyClass data={data} />", out)
+        self.assertNotIn("## Hierarchy", out)
+        self.assertNotIn("id=\"subclasses\"", out)
+        # The template's own imports and exports are kept.
+        self.assertEqual(out.count("export const toc = tocFor(data);"), 1)
+
+    def test_more_node_keeps_the_full_list_under_subclasses_anchor(self) -> None:
+        out = with_graph_block(PAGE, "cco", "x", "X", has_more=True)
+        self.assertIn('<details id="subclasses"><summary>All subclasses</summary>{fallback}</details>', out)
+
+    def test_page_without_template_element_fails_loudly(self) -> None:
+        with self.assertRaises(ValueError):
+            with_graph_block("---\ntitle: x\n---\n\n# X\n", "cco", "x", "X")
 
 
 if __name__ == "__main__":
