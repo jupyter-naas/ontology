@@ -411,15 +411,8 @@
   font-weight: 500;
 }
 
-/* Property names stand alone: no underline. Links inside Domain → Range
-   cells sit among text ("A or B"), so they keep the prose underline. */
-.term .propTable th.propName a {
-  text-decoration: none;
-}
-
-.term .propTable th.propName a:hover {
-  text-decoration: underline;
-}
+/* Links in property tables keep the prose underline: they sit next to text
+   (the type tag, "A or B"), and color alone is not enough (WCAG 1.4.1). */
 
 .term .propTable td.propSignature {
   color: hsl(var(--muted-foreground));
