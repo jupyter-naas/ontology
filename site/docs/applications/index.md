@@ -8,55 +8,31 @@ import OntologyGraph from '@site/src/components/OntologyGraph';
 
 # Applications
 
-**Applications** provide ontological models for specific third-party systems, platforms, and tools that integrate with the ABI ecosystem. These application-level ontologies extend ABI domain concepts for concrete implementations.
+**Applications** are the ontologies of the ABI marketplace (the `naas-abi-marketplace` package): the domain modules that model people, organizations and personnel, and the integrations that turn data from LinkedIn, GitHub, X, PubMed, arXiv or PowerPoint into a knowledge graph. They build on the [ABI](/abi) core classes, which themselves build on [CCO](/cco) and [BFO](/bfo).
 
 :::note
-Application ontologies in this section are not fully vetted and are subject to changes as we refine the modeling approach for third-party integrations.
+Application ontologies change more often than the core: they follow the marketplace modules, which are added and reworked as integrations evolve.
 :::
 
-## Application Categories
+## Modules
 
-### **Microsoft Office Suite**
-- **[Microsoft Office](/applications/MicrosoftOffice)** - Complete Office suite integration
-- **[Word](/applications/Word)** - Document processing with text-based schema
-- **[Excel](/applications/Excel)** - Spreadsheet application with cell-based schema
-- **[PowerPoint](/applications/PowerPoint)** - Presentation application with slide-based schema
+### Domains
 
-### **Google Workspace Suite**
-- **[Google Workspace](/applications/GoogleWorkspace)** - Complete Google productivity suite
-- **[Gmail](/applications/Gmail)** - Email platform with conversation threading
-- **[Google Calendar](/applications/GoogleCalendar)** - Scheduling and event management
-- **[Google Drive](/applications/GoogleDrive)** - Cloud storage and file collaboration
-- **[Google Docs](/applications/GoogleDocs)** - Document creation and collaborative editing
-- **[Google Sheets](/applications/GoogleSheets)** - Spreadsheet and data analysis
-- **[Google Slides](/applications/GoogleSlides)** - Presentation creation and sharing
+- **People**: a person's history as acts. [Act of working](/applications/act-of-working), [act of studying](/applications/act-of-studying), [act of certification](/applications/act-of-certification), [occupation role](/applications/occupation-role), [skill](/applications/skill), [language capability](/applications/language-capability), [certification](/applications/certification), [profile document](/applications/profile-document).
+- **Organizations**: alliances and restructurings between organizations. [Strategic alliance](/applications/strategic-alliance), [act of partnership](/applications/act-of-partnership), [joint venture](/applications/joint-venture), [act of organizational acquisition](/applications/act-of-organizational-acquisition), [act of organizational merger](/applications/act-of-organizational-merger), [organizational agreement role](/applications/organizational-agreement-role), [industry](/applications/industry), [brand](/applications/brand).
+- **Personnel**: employment as an organization records it. [Act of employment](/applications/act-of-employment), [employee role](/applications/employee-role), [employment contract](/applications/employment-contract), [job position](/applications/job-position), [remuneration](/applications/remuneration).
+- **Document**: [document](/applications/document), [file](/applications/file), [chunk](/applications/chunk).
 
-### **Professional Networks**
-- **[LinkedIn](/applications/LinkedIn)** - Professional networking and career data
-- **[GitHub](/applications/GitHub)** - Code repositories and development workflows
+### Integrations
 
-### **AI & ML Platforms**
-- **[OpenAI](/applications/OpenAI)** - GPT models and API integration
-- **[LangChain](/applications/LangChain)** - AI application framework
-- **[Hugging Face](/applications/HuggingFace)** - Model hub and transformers
-
-### **Communication Platforms**
-- **[Slack](/applications/Slack)** - Team communication and collaboration
-- **[Discord](/applications/Discord)** - Community and voice communication
-- **[Email](/applications/Email)** - Email systems and protocols
-
-### **Development Tools**
-- **[OpenAPI](/applications/OpenAPI)** - API specification and documentation
-- **[Docker](/applications/Docker)** - Containerization and deployment
-- **[Kubernetes](/applications/Kubernetes)** - Container orchestration
-
-### **Data Platforms**
-- **[Foundry](/applications/Foundry)** - Data platform integration
-- **[Data Sources](/applications/DataSource)** - Generic data source patterns
+- **LinkedIn**: [LinkedIn profile](/applications/linkedin-profile), [LinkedIn profile page](/applications/linkedin-profile-page), [LinkedIn position](/applications/linkedin-position), [act of connection](/applications/act-of-connection), [connections export file](/applications/connections-export-file).
+- **GitHub**: [GitHub repository](/applications/github-repository), [GitHub issue](/applications/github-issue), [GitHub pull request](/applications/github-pull-request), [GitHub user](/applications/github-user).
+- **X (Twitter)**: [tweet](/applications/tweet), [X user](/applications/x-user), [tweet public metrics](/applications/tweet-public-metrics), [search recent tweets](/applications/search-recent-tweets).
+- **PubMed** and **arXiv**: [PubMed paper](/applications/pubmed-paper), [journal](/applications/journal), [arXiv paper](/applications/arxiv-paper), [arXiv author](/applications/arxiv-author).
+- **PowerPoint**: [PowerPoint presentation](/applications/powerpoint-presentation), [slide](/applications/slide), [shape](/applications/shape).
+- **Google Search**: [act of searching in Google](/applications/act-of-searching-in-google).
 
 ## Architecture
-
-Applications extend the ontological hierarchy:
 
 <OntologyGraph
   title="Application ontologies on top of the foundation and domain levels"
@@ -84,42 +60,28 @@ Applications extend the ontological hierarchy:
   ]}
 />
 
-## Integration Patterns
+## How an application ontology is built
 
-### **Data Integration**
-Applications typically extend ABI data concepts:
-- **Data Sources** - Application-specific data access patterns
-- **Information Objects** - Application document types
-- **Message Types** - Application communication protocols
+Each module models its data with the seven BFO buckets. The people module, for example, describes a job as an [act of working](/applications/act-of-working) (WHAT) of a [person](/abi/person) (WHO) for an [organization](/abi/organization), at a [site](/abi/site) (WHERE), over a [temporal region](/abi/temporal-region) (WHEN), realizing an [occupation role](/applications/occupation-role) (WHY), developing a [skill](/applications/skill) (HOW IT IS), and read from a [profile document](/applications/profile-document) (HOW WE KNOW). Integrations follow the same rule: a [tweet](/applications/tweet) is information (a generically dependent continuant) and its author an [X user](/applications/x-user) account.
 
-### **Agent Integration**
-Applications extend ABI agent concepts:
-- **Application Agents** - Platform-specific AI agents
-- **User Agents** - Human users within applications
-- **System Agents** - Automated application processes
+Modules also ship SPARQL queries with an intent description, which agents use to answer questions. The "Used in ABI" section of a page lists the queries and processes that use the term.
 
-### **Process Integration**
-Applications extend ABI process concepts:
-- **Application Workflows** - Platform-specific processes
-- **Integration Events** - Cross-application triggers
-- **Synchronization Processes** - Data consistency operations
+## FAQ
 
-## Implementation Guidelines
+### Why do some slugs end with the module name, like `/applications/has-skill-people`?
 
-### **Naming Conventions**
-- Use PascalCase for class names (e.g., `LinkedInProfilePage`)
-- Prefix with application namespace (e.g., `linkedin:`, `office:`)
-- Extend appropriate ABI domain classes
+Several modules can declare a term with the same label. The generator then adds the module name to the URL to keep them apart, and the URL stays the same afterwards.
 
-### **Documentation Standards**
-- Include practical examples for each application class
-- Document API integration patterns
-- Provide authentication and authorization guidance
-- Reference official application documentation
+### Where do these pages come from?
 
-## See Also
+From the `.ttl` files of the `naas-abi-marketplace` package, at the ABI revision this site was built from. Each page links to its source file.
 
-- [ABI](/abi) - Core domain-level ontologies
-- [Design Patterns](/design-patterns) - Reusable modeling patterns
-- [Data Source](/applications/DataSource) - Generic data integration patterns
-- [Foundry](/applications/Foundry) - Data platform integration
+### Are the AI model modules (ChatGPT, Gemini, Mistral...) here?
+
+No. Their ontology files describe individual models (one entry per model version) and declare no classes or properties, so there is no term page to generate. The Nexus platform's own [AI model](/abi/ai-model) class is in the ABI section.
+
+## See also
+
+- [ABI](/abi): the core classes the modules extend.
+- [Application-level ontologies](/ontology-essentials/application-level): how application ontologies are designed.
+- [Design patterns](/category/design-patterns): reusable modeling patterns.
