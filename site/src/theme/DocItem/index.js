@@ -10,6 +10,7 @@ import {DocProvider} from '@docusaurus/plugin-content-docs/client';
 import DocItemMetadata from '@theme/DocItem/Metadata';
 import DocItemLayout from '@theme/DocItem/Layout';
 import {OntologyTermContext} from './termContext';
+import SiteJsonLd from '@site/src/components/JsonLd/Site'; // #11: WebSite + Organization JSON-LD
 
 export default function DocItem(props) {
   const term = props.content.ontologyTerm || null;
@@ -20,6 +21,7 @@ export default function DocItem(props) {
       <OntologyTermContext.Provider value={term}>
         <HtmlClassNameProvider className={docHtmlClassName}>
           <DocItemMetadata />
+          <SiteJsonLd />
           <DocItemLayout>
             <MDXComponent />
           </DocItemLayout>
