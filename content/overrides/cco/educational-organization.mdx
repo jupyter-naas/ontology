@@ -1,0 +1,48 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000564
+---
+
+An Educational Organization is an [organization](/cco/organization) whose purpose is teaching or learning: a university, a school, a training provider. abi's people module adds a facility to it: [has educational facility](/applications/has-educational-facility) relates the organization to its [Educational Facility](/cco/educational-facility), and the class requires at least one. An act of studying points to the organization with [for educational organization](/applications/for-educational-organization), and the people and personnel demo graphs contain educational organizations with their campuses.
+
+### When to use it
+
+- For schools, universities, bootcamps and corporate academies that people study at.
+- Record a person's studies as an act of studying, not as a property of the person.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A university, its campus, and a person's studies there.
+ex:sorbonne a cco:ont00000564 ;          # Educational Organization
+    rdfs:label "Sorbonne University" ;
+    abi:hasEducationalFacility ex:jussieuCampus .
+ex:jussieuCampus a cco:ont00000270 ;     # Educational Facility
+    rdfs:label "Jussieu campus" .
+ex:aliceMaster a abi:ActOfStudying ;
+    rdfs:label "Alice's master's degree" ;
+    obo:BFO_0000057 ex:alice ;            # has participant
+    abi:forEducationalOrganization ex:sorbonne .
+ex:alice a abi:Person ; rdfs:label "Alice" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Alumni count per school
+SELECT ?school (COUNT(DISTINCT ?study) AS ?studies) WHERE {
+  ?study abi:forEducationalOrganization ?school .
+  ?school a cco:ont00000564 .
+}
+GROUP BY ?school
+ORDER BY DESC(?studies)
+```

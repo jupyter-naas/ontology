@@ -1,0 +1,46 @@
+---
+iri: http://ontology.naas.ai/nexus/Agent
+---
+
+In the Nexus platform ontology (`NexusPlatformOntology.ttl`), an Agent is a configured software assistant, such as the KG Assistant or the Ontology Assistant. It is modeled as information, a [generically dependent continuant](/abi/generically-dependent-continuant), because what Nexus stores is a configuration that can be copied and deployed anywhere. Do not confuse it with CCO's [Agent](/cco/agent), which is a material entity that can act (a person or organization). A Nexus agent [uses model](/abi/uses-model) an [AI Model](/abi/ai-model), has tools, intents and an agent role, can delegate to sub-agents ([has sub-agent](/abi/has-sub-agent)), and keeps its system prompt and Python class path as data properties.
+
+### When to use it
+
+- For an assistant configured in a Nexus workspace, including its model and tools.
+- Its runs are events: the agent service records them as [log process](/abi/log-process) subclasses (model called, tool called, invocation completed).
+- For a person or organization acting, use CCO's [Agent](/cco/agent) branch instead.
+
+### Turtle example
+
+```turtle
+@prefix nexus: <http://ontology.naas.ai/nexus/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A supervisor agent that delegates to a search agent; both use a model.
+ex:kgAssistant a nexus:Agent ;
+    rdfs:label "KG Assistant" ;
+    nexus:usesModel ex:gpt41mini ;
+    nexus:hasSubAgent ex:searchAssistant ;
+    nexus:system_prompt "You answer questions from the knowledge graph." .
+ex:searchAssistant a nexus:Agent ;
+    rdfs:label "Search Assistant" ;
+    nexus:usesModel ex:gpt41mini .
+ex:gpt41mini a nexus:AIModel ;
+    nexus:model_id "gpt-4.1-mini" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX nexus: <http://ontology.naas.ai/nexus/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Agents, their model and their sub-agents
+SELECT ?agent ?label ?modelId ?subAgent WHERE {
+  ?agent a nexus:Agent ;
+         rdfs:label ?label .
+  OPTIONAL { ?agent nexus:usesModel ?model . ?model nexus:model_id ?modelId }
+  OPTIONAL { ?agent nexus:hasSubAgent ?subAgent }
+}
+```

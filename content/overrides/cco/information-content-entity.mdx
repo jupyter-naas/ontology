@@ -1,0 +1,44 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000958
+---
+
+An Information Content Entity (ICE) is information that is *about* something: a report about a company, a name that designates a person, a plan that prescribes an act. It is the CCO refinement of BFO's [generically dependent continuant](/bfo/generically-dependent-continuant), the HOW WE KNOW bucket, and the key to keeping facts and their sources apart: the same content can sit on many carriers (a PDF, a web page, a printout), each one an [Information Bearing Entity](/cco/information-bearing-entity). In abi, the organizations module types ticker symbols as ICEs and the people module types search matches as ICEs.
+
+### When to use it
+
+- Pick the subclass by what the content does: [Descriptive ICE](/cco/descriptive-information-content-entity) describes, [Designative ICE](/cco/designative-information-content-entity) names or identifies, [Prescriptive ICE](/cco/prescriptive-information-content-entity) prescribes.
+- Link it to its subject with [is about](/cco/is-about), and to its carrier with [generically depends on](/bfo/generically-depends-on).
+- Not for the file or the paper: that is the carrier, an [Information Bearing Entity](/cco/information-bearing-entity).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Content, its subject and its carrier are three different nodes.
+ex:marketNote a cco:ont00000958 ;        # Information Content Entity
+    rdfs:label "Market note on Acme Corp" ;
+    cco:ont00001808 ex:acmeCorp ;         # is about
+    obo:BFO_0000084 ex:marketNotePdf .    # generically depends on
+ex:marketNotePdf a cco:ont00000253 ;     # Information Bearing Entity
+    rdfs:label "market-note-acme.pdf" .
+ex:acmeCorp a cco:ont00001180 ; rdfs:label "Acme Corp" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Everything the graph knows that is about a given organization
+SELECT ?info ?type WHERE {
+  ?info cco:ont00001808 ?subject ;
+        a ?type .
+  ?subject rdfs:label "Acme Corp" .
+  ?type rdfs:subClassOf* cco:ont00000958 .
+}
+```

@@ -1,0 +1,53 @@
+---
+iri: http://ontology.naas.ai/abi/Person
+---
+
+ABI's Person is the class ABI modules type people with. It is declared *equivalent* to CCO's [Person](/cco/person) in `PersonOntology.ttl`, so the two IRIs denote the same kind of thing and a reasoner treats `abi:Person` and `cco:ont00001262` individuals alike. What ABI adds is the data people modules need: name properties ([first name](/abi/first-name), [last name](/abi/last-name), [full name](/abi/full-name), [given name](/abi/given-name), date of birth) and, from the marketplace people module, the links to a person's acts of working and studying, occupation roles, skills, language capabilities and profile documents. The people module's restrictions also require a work facility, a study facility and a certification facility.
+
+### When to use it
+
+- In ABI modules and graphs, type people as `abi:Person`; data typed with CCO Person stays compatible through the equivalence.
+- Hang facts on acts and roles, not on the person: "worked at Acme as CTO" is an [Act of Working](/applications/act-of-working) realizing an [Occupation Role](/applications/occupation-role).
+- In Nexus, a user account is a separate information entity linked to the person; the event service only stores user IDs, never names or e-mails.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://example.org/> .
+
+# A person as the ABI people module records them.
+ex:aliceDupont a abi:Person ;
+    rdfs:label "Alice Dupont" ;
+    abi:given_name "Alice" ;
+    abi:family_name "Dupont" ;
+    abi:date_of_birth "1990-01-01"^^xsd:date ;
+    abi:hasActOfWorking ex:aliceAtDemo ;
+    abi:hasSkill ex:alicePython ;
+    abi:hasProfileDocument ex:aliceProfile .
+ex:aliceAtDemo a abi:ActOfWorking ; rdfs:label "Alice working at Demo" .
+ex:alicePython a abi:Skill ; abi:skill_name "Python" .
+ex:aliceProfile a abi:ProfileDocument ; rdfs:label "Alice Dupont's profile page" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# People with a given skill, and where they work
+SELECT ?person ?name ?organizationLabel WHERE {
+  ?person a abi:Person ;
+          rdfs:label ?name ;
+          abi:hasSkill ?skill .
+  ?skill abi:skill_name "Python" .
+  OPTIONAL {
+    ?person abi:hasActOfWorking ?work .
+    ?work abi:forOrganization ?organization .
+    ?organization rdfs:label ?organizationLabel .
+  }
+}
+```

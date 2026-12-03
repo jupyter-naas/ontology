@@ -1,0 +1,49 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000015
+---
+
+Process is the WHAT bucket of ABI's [BFO 7 buckets](/ontology-essentials/top-level) and the BFO class abi references most: every step of the ABI process ledger, every Nexus platform workflow (login, chat completion, agent creation, file upload) and every event recorded by the event service is a process. A process has participants, happens somewhere, takes time, and realizes roles or dispositions. `ABIOntology.ttl` states exactly that on ABI's [process](/abi/process) class: [has participant](/bfo/has-participant) only material entities or qualities, [occurs in](/bfo/occurs-in) only sites, [occupies temporal region](/bfo/occupies-temporal-region) only temporal regions, and [realizes](/bfo/realizes) some role or disposition.
+
+### When to use it
+
+- For anything that happens: a workflow run, an API call, a meeting, a purchase.
+- Use [Act](/cco/act) or [Planned Act](/cco/planned-act) when an agent causes it, which is the case for most business processes.
+- Describe a process type before it runs with an information entity (a specification or plan), not with a process individual.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# The four links ABI expects on a process: who, where, when, why.
+ex:invoiceApproval a obo:BFO_0000015 ;   # process
+    rdfs:label "Approval of invoice 2026-118" ;
+    obo:BFO_0000057 ex:alice ;            # has participant (WHO)
+    obo:BFO_0000066 ex:parisOffice ;      # occurs in (WHERE)
+    obo:BFO_0000199 ex:approvalInterval ; # occupies temporal region (WHEN)
+    obo:BFO_0000055 ex:aliceApproverRole .   # realizes (WHY)
+ex:alice a cco:ont00001262 ; rdfs:label "Alice" .
+ex:parisOffice a obo:BFO_0000029 ; rdfs:label "Paris office" .
+ex:approvalInterval a obo:BFO_0000038 ; rdfs:label "3 March 2026, 10:00-10:05" .
+ex:aliceApproverRole a obo:BFO_0000023 ; rdfs:label "Alice's approver role" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Processes with their participants, site and time
+SELECT ?process ?label ?participant ?site ?time WHERE {
+  ?process a/rdfs:subClassOf* obo:BFO_0000015 .
+  OPTIONAL { ?process rdfs:label ?label }
+  OPTIONAL { ?process obo:BFO_0000057 ?participant }
+  OPTIONAL { ?process obo:BFO_0000066 ?site }
+  OPTIONAL { ?process obo:BFO_0000199 ?time }
+}
+LIMIT 100
+```

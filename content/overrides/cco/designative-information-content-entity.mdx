@@ -1,0 +1,42 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000686
+---
+
+A Designative ICE is a name, code or identifier that picks something out: a person's name, a company's legal name, an e-mail address, a ZIP code, a database ID. CCO keeps identifiers as their own nodes rather than plain strings so that you can record who assigned them, when they changed and which system uses them. ABI extends it with an address and a ZIP code class, and the LinkedIn application ontology types LinkedIn locations as designative ICEs: the text "Greater Paris Metropolitan Region" designates a place without being one.
+
+### When to use it
+
+- For anything whose job is to identify: names, IDs, codes, handles, URLs used as identifiers.
+- Link it to what it identifies with [designates](/cco/designates) (inverse [designated by](/cco/designated-by)), and store the string with [has text value](/cco/has-text-value).
+- Use the subclasses when they fit: [Designative Name](/cco/designative-name), [Legal Name](/cco/legal-name), [Non-Name Identifier](/cco/non-name-identifier).
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# An identifier as a node: it designates the company and carries the value.
+ex:acmeSiren a cco:ont00000649 ;         # Non-Name Identifier
+    rdfs:label "SIREN of Acme France" ;
+    cco:ont00001916 ex:acmeFrance ;       # designates
+    cco:ont00001765 "552100554" .         # has text value
+ex:acmeFrance a cco:ont00001180 ;        # Organization
+    rdfs:label "Acme France" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# All identifiers and names of one entity, with their values
+SELECT ?designator ?type ?value WHERE {
+  ?designator cco:ont00001916 ?entity ;
+              a ?type .
+  ?entity rdfs:label "Acme France" .
+  OPTIONAL { ?designator cco:ont00001765 ?value }
+}
+```

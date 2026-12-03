@@ -1,0 +1,42 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000029
+---
+
+Site is the WHERE bucket of ABI's [BFO 7 buckets](/ontology-essentials/top-level): a three-dimensional place defined relative to material things, such as the inside of a building, a city or a country. Processes [occur in](/bfo/occurs-in) sites, and things are [located in](/bfo/located-in) them. `ABIOntology.ttl` mirrors it as ABI's [site](/abi/site) class; CCO's [Geospatial Region](/cco/geospatial-region) is a site at or near the surface of the Earth, and ABI's geospatial module builds countries, regions and cities on top of it.
+
+### When to use it
+
+- For where a process happens or where something is: an office, a data centre, a city.
+- Use [Geospatial Region](/cco/geospatial-region) (or ABI's [geospatial region](/abi/geospatial-region)) for places on a map.
+- Not for the building itself: the building is a [Facility](/cco/facility), a material entity that is located in a site.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# WHERE: a workshop that occurs in a city.
+ex:workshop a cco:ont00000228 ;          # Planned Act
+    rdfs:label "Ontology workshop" ;
+    obo:BFO_0000066 ex:paris .            # occurs in
+ex:paris a cco:ont00000472 ;             # Geospatial Region (a site)
+    rdfs:label "Paris" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Processes and the sites they occur in
+SELECT ?process ?site ?siteLabel WHERE {
+  ?process obo:BFO_0000066 ?site .
+  ?site a/rdfs:subClassOf* obo:BFO_0000029 .
+  OPTIONAL { ?site rdfs:label ?siteLabel }
+}
+LIMIT 100
+```

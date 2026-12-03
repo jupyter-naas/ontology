@@ -1,0 +1,43 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000192
+---
+
+A Facility is a building or campus built for a purpose: an office, a school, a factory, a data centre. In abi's people and personnel modules, facilities are where acts happen and where people are certified or assessed: [has certification facility](/applications/has-certification-facility) relates a person to the facility of a certification, [has assessment facility](/applications/has-assessment-facility) an organization to the facility where it assesses, and ABI's [Person](/abi/person) requires a work facility that is an [Office Building](/cco/office-building). The organizations module locates a company's [headquarters](/applications/has-headquarters) in a [Commercial Facility](/cco/commercial-facility).
+
+### When to use it
+
+- For the building as a physical thing: it has an address, an owner, a capacity.
+- For the place where something happens, link the process to a [site](/bfo/site) or [Geospatial Region](/cco/geospatial-region) with [occurs in](/bfo/occurs-in), and locate the facility in that region with [located in](/bfo/located-in).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A company's headquarters building, located in a city.
+ex:acmeCorp a cco:ont00001180 ;          # Organization
+    rdfs:label "Acme Corp" ;
+    abi:hasHeadquarters ex:acmeHq .
+ex:acmeHq a cco:ont00001102 ;            # Commercial Facility
+    rdfs:label "Acme headquarters" ;
+    obo:BFO_0000171 ex:lyon .             # located in
+ex:lyon a abi:City ; rdfs:label "Lyon" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Where each organization has its headquarters
+SELECT ?organization ?hq ?placeLabel WHERE {
+  ?organization abi:hasHeadquarters ?hq .
+  OPTIONAL { ?hq obo:BFO_0000171 ?place . ?place rdfs:label ?placeLabel }
+}
+```

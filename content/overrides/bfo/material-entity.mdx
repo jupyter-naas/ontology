@@ -1,0 +1,45 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000040
+---
+
+Material entity is the WHO bucket of ABI's [BFO 7 buckets](/ontology-essentials/top-level): the things made of matter that take part in processes. People, organizations (as groups of people), servers, laptops, buildings and vehicles are all material entities. `ABIOntology.ttl` mirrors it as ABI's [material entity](/abi/material-entity) class and restricts it so that a material entity participates only in processes, is located only in sites and is the bearer only of qualities, roles and dispositions. ABI process files subclass it for every concrete participant they name, from Nexus API servers to the participants of the ABI process ledger.
+
+### When to use it
+
+- For anything physical that can take part in a process: [Person](/cco/person), [Organization](/cco/organization), [Material Artifact](/cco/material-artifact), [Facility](/cco/facility).
+- Not for software or data as content: a model, a file's content or a prompt is a [generically dependent continuant](/bfo/generically-dependent-continuant) carried by a material entity.
+- Not for places: an office as a location is a [site](/bfo/site); the building is a material entity.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# WHO: a person and a server, both participants in a deployment.
+ex:alice a cco:ont00001262 ;             # Person (a material entity)
+    rdfs:label "Alice" ;
+    obo:BFO_0000056 ex:deployment .       # participates in
+ex:server1 a cco:ont00000995 ;           # Material Artifact
+    rdfs:label "Production server 1" ;
+    obo:BFO_0000056 ex:deployment .
+ex:deployment a obo:BFO_0000015 ;        # process
+    rdfs:label "Release 2.4 deployment" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Material participants of each process
+SELECT ?process ?participant ?label WHERE {
+  ?process obo:BFO_0000057 ?participant .     # has participant
+  ?participant a/rdfs:subClassOf* obo:BFO_0000040 .
+  OPTIONAL { ?participant rdfs:label ?label }
+}
+LIMIT 100
+```

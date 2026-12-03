@@ -1,0 +1,42 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000027
+---
+
+An object aggregate is a material entity made of several objects that are its member parts: a team, a fleet of vehicles, the servers of a cluster. The members are linked with [has member part](/bfo/has-member-part). CCO builds its agent groups on it: [Group of Agents](/cco/group-of-agents) is an object aggregate whose members are all agents, and [Organization](/cco/organization) is a group of agents, so every organization in an ABI graph is, at the top, an object aggregate.
+
+### When to use it
+
+- For a collection whose members you want to name individually.
+- Prefer [Group of Agents](/cco/group-of-agents) or [Organization](/cco/organization) when the members are people or organizations.
+- Not for a single unified thing ([object](/bfo/object)) or for a list as information (a roster is a [generically dependent continuant](/bfo/generically-dependent-continuant)).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A cluster made of two servers.
+ex:cluster a obo:BFO_0000027 ;           # object aggregate
+    rdfs:label "Inference cluster" ;
+    obo:BFO_0000115 ex:gpu1 , ex:gpu2 .   # has member part
+ex:gpu1 a cco:ont00000995 ; rdfs:label "GPU server 1" .   # Material Artifact
+ex:gpu2 a cco:ont00000995 ; rdfs:label "GPU server 2" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Size of every aggregate
+SELECT ?aggregate (COUNT(?member) AS ?members) WHERE {
+  ?aggregate a/rdfs:subClassOf* obo:BFO_0000027 ;
+             obo:BFO_0000115 ?member .
+}
+GROUP BY ?aggregate
+ORDER BY DESC(?members)
+```

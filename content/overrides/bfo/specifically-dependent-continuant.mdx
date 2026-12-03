@@ -1,0 +1,44 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000020
+---
+
+A specifically dependent continuant (SDC) belongs to one particular bearer and cannot move to another: the mass of this server, Alice's role as project lead, the disposition of a disk to fail. It has two branches, [quality](/bfo/quality) (HOW IT IS) and [realizable entity](/bfo/realizable-entity) (WHY: roles, dispositions, functions). The link to the bearer is [inheres in](/bfo/inheres-in), with inverse [bearer of](/bfo/bearer-of).
+
+### When to use it
+
+- For a characteristic or a potential of one specific thing.
+- Choose [quality](/bfo/quality) if it is fully there without any process (a colour, a size); choose [realizable entity](/bfo/realizable-entity) if it shows up only when something happens (a role, a capability).
+- Not for information about the thing: a written assessment of Alice's skills is a [generically dependent continuant](/bfo/generically-dependent-continuant).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Two SDCs of one person: a quality and a role.
+ex:alice a cco:ont00001262 ;             # Person
+    rdfs:label "Alice" ;
+    obo:BFO_0000196 ex:aliceHeight , ex:aliceLeadRole .   # bearer of
+ex:aliceHeight a obo:BFO_0000019 ;       # quality
+    rdfs:label "Alice's height" .
+ex:aliceLeadRole a obo:BFO_0000023 ;     # role
+    rdfs:label "Alice's project lead role" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every quality, role or disposition, with its bearer
+SELECT ?sdc ?type ?bearer WHERE {
+  ?sdc obo:BFO_0000197 ?bearer ;          # inheres in
+       a ?type .
+  ?type rdfs:subClassOf* obo:BFO_0000020 .
+}
+LIMIT 100
+```

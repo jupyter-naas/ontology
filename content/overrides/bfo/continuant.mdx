@@ -1,0 +1,41 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000002
+---
+
+A continuant is something that exists as a whole at every moment it exists: a person, an organization, a server, a document's content, a role. Processes happen *to* continuants. In ABI the distinction matters because the two sides use different relations: continuants are linked with [continuant part of](/bfo/continuant-part-of) and [located in](/bfo/located-in), occurrents with [occurrent part of](/bfo/occurrent-part-of) and [occurs in](/bfo/occurs-in). ABI's [BFO 7 buckets](/ontology-essentials/top-level) put five of the seven buckets on this side: WHO (material entity), WHERE (site), HOW WE KNOW (generically dependent continuant), HOW IT IS (quality) and WHY (role, disposition).
+
+### When to use it
+
+- Ask "is it fully present right now, or does it unfold over time?" If fully present, it is a continuant.
+- Choose a subclass: [independent continuant](/bfo/independent-continuant) for things and places, [specifically dependent continuant](/bfo/specifically-dependent-continuant) for qualities and roles, [generically dependent continuant](/bfo/generically-dependent-continuant) for information.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Two continuants and a parthood relation between them.
+ex:acmeCorp a cco:ont00001180 ;           # Organization
+    rdfs:label "Acme Corp" .
+ex:acmeResearch a cco:ont00001180 ;       # Organization
+    rdfs:label "Acme Research division" ;
+    obo:BFO_0000176 ex:acmeCorp .         # continuant part of
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Continuants and what they are part of
+SELECT ?part ?partLabel ?whole ?wholeLabel WHERE {
+  ?part obo:BFO_0000176 ?whole .
+  OPTIONAL { ?part rdfs:label ?partLabel }
+  OPTIONAL { ?whole rdfs:label ?wholeLabel }
+}
+LIMIT 100
+```

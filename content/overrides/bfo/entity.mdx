@@ -1,0 +1,42 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000001
+---
+
+Entity is the root of BFO: everything a Naas knowledge graph talks about is an entity, and every entity is either a [continuant](/bfo/continuant) (it persists through time) or an [occurrent](/bfo/occurrent) (it unfolds in time). You almost never type an individual as a bare entity. Its value is in property signatures: CCO relations such as [is about](/cco/is-about), [describes](/cco/describes) and [designates](/cco/designates) take any entity as their object, so a single information model can point at people, processes, places or other documents.
+
+### When to use it
+
+- As the domain or range of a property that genuinely applies to anything (aboutness, designation, description).
+- In SPARQL, as the top of a `rdfs:subClassOf*` walk when you want every typed individual.
+- Not as the type of a new individual: pick the most specific class that applies, starting from the [7 buckets](/ontology-essentials/top-level).
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A description can be about any entity: here an organization.
+ex:acmeReport a cco:ont00000853 ;   # Descriptive Information Content Entity
+    rdfs:label "Acme Corp company profile" ;
+    cco:ont00001982 ex:acmeCorp .   # describes
+
+ex:acmeCorp a cco:ont00001180 ;     # Organization
+    rdfs:label "Acme Corp" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# How many individuals sit under each of the two top-level branches
+SELECT ?branch (COUNT(DISTINCT ?x) AS ?individuals) WHERE {
+  VALUES ?branch { obo:BFO_0000002 obo:BFO_0000003 }
+  ?x a ?type .
+  ?type rdfs:subClassOf* ?branch .
+}
+GROUP BY ?branch
+```

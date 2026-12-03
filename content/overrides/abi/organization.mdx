@@ -1,0 +1,46 @@
+---
+iri: http://ontology.naas.ai/abi/Organization
+---
+
+ABI's Organization is declared *equivalent* to CCO's [Organization](/cco/organization) in `OrganizationOntology.ttl`: same meaning, ABI namespace. The marketplace people and personnel modules attach their organization facts to it: [employs](/applications/employs) and [has worker](/applications/has-worker) towards people, [has office building](/applications/has-office-building) and [has assessment facility](/applications/has-assessment-facility) towards facilities, and the inverse links from acts of working, studying and certification. Two subclasses specialise it: the Nexus platform's organization (the tenant that owns workspaces) and the personnel module's service line.
+
+### When to use it
+
+- In ABI modules, for companies, schools and institutions; the CCO organization queries still match through the equivalence.
+- Use the Nexus organization subclass only for a tenant of the Nexus platform.
+- Record who works there with acts of working (their [for organization](/applications/for-organization) link), and use [employs](/applications/employs) for the shortcut.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# An organization, an employee and its office building.
+ex:demoCorp a abi:Organization ;
+    rdfs:label "Demo" ;
+    abi:employs ex:aliceDupont ;
+    abi:hasOfficeBuilding ex:demoHq .
+ex:aliceDupont a abi:Person ; rdfs:label "Alice Dupont" .
+ex:demoHq a cco:ont00000468 ;            # Office Building
+    rdfs:label "Demo headquarters" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Organizations and the people working for them, through acts of working
+SELECT ?organization ?orgLabel (COUNT(DISTINCT ?person) AS ?people) WHERE {
+  ?work a abi:ActOfWorking ;
+        abi:forOrganization ?organization .
+  ?person abi:hasActOfWorking ?work .
+  OPTIONAL { ?organization rdfs:label ?orgLabel }
+}
+GROUP BY ?organization ?orgLabel
+ORDER BY DESC(?people)
+```

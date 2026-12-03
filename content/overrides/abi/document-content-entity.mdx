@@ -1,0 +1,40 @@
+---
+iri: http://ontology.naas.ai/abi/DocumentContentEntity
+---
+
+A Document Content Entity is the content of a document: paragraphs of text or diagrams meant to be read, whatever file or page carries them. `DocumentContentEntityOntology.ttl` declares it equivalent to CCO's [Document Content Entity](/cco/document-content-entity), under ABI's [generically dependent continuant](/abi/generically-dependent-continuant). The people module builds on it: [Profile Document](/applications/profile-document), job description, profile summary and recommendation are its subclasses, which is how ABI keeps track of *where* a fact about a person was read.
+
+### When to use it
+
+- For a document as content: a profile page, a job description, a report, a recommendation letter.
+- Use a subclass when one fits, and link facts back to the document they come from (for profiles: [has source document](/applications/has-source-document)).
+- The file or web page carrying the content is a separate carrier entity.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A recommendation written about a person.
+ex:recoForAlice a abi:Recommendation ;   # subclass of Document Content Entity
+    rdfs:label "Recommendation for Alice Dupont by Bob" ;
+    obo:BFO_0000084 ex:aliceDupont .      # generically depends on
+ex:aliceDupont a abi:Person ; rdfs:label "Alice Dupont" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Documents by kind
+SELECT ?type (COUNT(?doc) AS ?documents) WHERE {
+  ?doc a ?type .
+  ?type rdfs:subClassOf* abi:DocumentContentEntity .
+}
+GROUP BY ?type
+```

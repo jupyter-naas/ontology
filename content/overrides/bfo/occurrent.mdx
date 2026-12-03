@@ -1,0 +1,43 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000003
+---
+
+An occurrent is something that happens or is a span of time: a meeting, an agent run, a login, a quarter. It has temporal parts, so it is never wholly present at one instant. ABI's two occurrent buckets are WHAT ([process](/bfo/process)) and WHEN ([temporal region](/bfo/temporal-region)); `ABIOntology.ttl` declares ABI's own [process](/abi/process) and [temporal region](/abi/temporal-region) classes as subclasses of occurrent, each equivalent to its BFO counterpart.
+
+### When to use it
+
+- For anything you would describe with a start, an end or a duration.
+- Order occurrents with [precedes](/bfo/precedes) and [preceded by](/bfo/preceded-by); break them into steps with [has occurrent part](/bfo/has-occurrent-part).
+- Use the subclasses, not occurrent itself: most ABI events are [processes](/bfo/process).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A process with two ordered steps.
+ex:onboarding a obo:BFO_0000015 ;         # process
+    rdfs:label "Onboarding of a new hire" ;
+    obo:BFO_0000117 ex:createRecord , ex:grantAccess .   # has occurrent part
+ex:createRecord a obo:BFO_0000015 ;
+    rdfs:label "Create staff record" ;
+    obo:BFO_0000063 ex:grantAccess .      # precedes
+ex:grantAccess a obo:BFO_0000015 ;
+    rdfs:label "Grant access" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Steps of a process, with the step that follows each one
+SELECT ?step ?label ?next WHERE {
+  ?process obo:BFO_0000117 ?step .
+  OPTIONAL { ?step rdfs:label ?label }
+  OPTIONAL { ?step obo:BFO_0000063 ?next }
+}
+```

@@ -1,0 +1,45 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000443
+---
+
+A Commercial Organization is an [organization](/cco/organization) that bears a [Commercial Role](/cco/commercial-role) and aims to make a profit from goods or services: a company, as opposed to a school, a public body or a charity. In abi it is used for lookups: `OntologySparqlQueries.ttl` has a `search_commercial_organization` query that ABI agents run to find companies by name, and the `sanax` (LinkedIn Sales Navigator) queries list companies from it.
+
+### When to use it
+
+- For businesses: customers, suppliers, competitors, portfolio companies.
+- Its definition is an equivalence: any organization that bears a commercial role is a commercial organization, so a reasoner can classify it for you.
+- Use the plain [Organization](/cco/organization) class when you don't know whether it is for profit.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A company, with the commercial role that makes it one.
+ex:acmeCorp a cco:ont00000443 ;          # Commercial Organization
+    rdfs:label "Acme Corp" ;
+    obo:BFO_0000196 ex:acmeCommercialRole ;   # bearer of
+    abi:hasIndustry ex:software .
+ex:acmeCommercialRole a cco:ont00000485 ; # Commercial Role
+    rdfs:label "Acme's commercial role" .
+ex:software a abi:Industry ; rdfs:label "Software" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Companies by name (the idea of ABI's search_commercial_organization query)
+SELECT ?company ?label WHERE {
+  ?company a cco:ont00000443 ;
+           rdfs:label ?label .
+  FILTER(CONTAINS(LCASE(STR(?label)), "acme"))
+}
+ORDER BY ?label
+```

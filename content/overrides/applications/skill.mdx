@@ -1,0 +1,56 @@
+---
+iri: http://ontology.naas.ai/abi/Skill
+---
+
+A Skill, in the ABI people module, is a learned capacity of a person to perform a kind of task. It is modeled as a BFO [quality](/bfo/quality) that inheres in the person ([inheres in](/abi/inheres-in), [is skill of](/applications/is-skill-of-people)), not as a free-text tag. What makes it useful is its link to the acts where it was acquired: [is skill developed in](/applications/is-skill-developed-in) points to the [acts of working](/applications/act-of-working) (or studies) that developed it, and [is skill demonstrated in](/applications/is-skill-demonstrated-in) to an [act of certification](/applications/act-of-certification). A skill exercised in several jobs therefore connects those jobs in the graph.
+
+### When to use it
+
+- For a competence a person has, as listed on a profile ("FastAPI", "Account management"). Keep the display string in [skill name](/applications/skill-name).
+- Create one skill individual per person: a quality inheres in exactly one bearer, so two people with "Python" have two skill individuals.
+- Link the skill to the acts that developed it rather than to the organization directly; the organization is reachable through the act.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+ex:alice a abi:Person ;
+    rdfs:label "Alice Dupont" ;
+    abi:hasSkill ex:aliceFastapi .
+
+ex:aliceFastapi a abi:Skill ;
+    rdfs:label "FastAPI" ;
+    abi:skill_name "FastAPI" ;
+    abi:inheresIn ex:alice ;
+    abi:isSkillOf ex:alice ;
+    abi:isSkillDevelopedIn ex:aliceAtDemo .
+
+ex:aliceAtDemo a abi:ActOfWorking ;
+    rdfs:label "COO @ Demo" ;
+    abi:developsSkill ex:aliceFastapi .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Skills of each person and the organizations where they were developed
+# (the people module's find_skills_developed query, without its named graph).
+SELECT DISTINCT ?personLabel ?skillLabel ?orgLabel WHERE {
+  ?person a abi:Person ;
+          rdfs:label ?personLabel ;
+          abi:hasSkill ?skill .
+  ?skill a abi:Skill ; rdfs:label ?skillLabel .
+  OPTIONAL {
+    ?skill abi:isSkillDevelopedIn ?working .
+    ?working abi:forOrganization ?org .
+    ?org rdfs:label ?orgLabel .
+  }
+}
+ORDER BY ?personLabel ?skillLabel
+```
