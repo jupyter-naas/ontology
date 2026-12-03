@@ -1,0 +1,42 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000300
+---
+
+A Group of Agents is an [object aggregate](/bfo/object-aggregate) whose members are all agents: a project team, a committee, the attendees of a meeting. It sits directly above [Organization](/cco/organization), and abi uses it mainly as that parent: ABI's [Organization](/abi/organization) and the marketplace organizations module both declare their organization classes as subclasses of it. The difference is structure: an organization has rules and member roles; a group of agents is just its members.
+
+### When to use it
+
+- For an ad hoc set of people or organizations with no formal rules of its own.
+- Link members with [has member part](/bfo/has-member-part).
+- Use [Organization](/cco/organization) as soon as the group has a name, rules or roles of its own.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# The people on a call: a group of agents, not an organization.
+ex:kickoffAttendees a cco:ont00000300 ;  # Group of Agents
+    rdfs:label "Attendees of the Acme kickoff call" ;
+    obo:BFO_0000115 ex:alice , ex:bob .   # has member part
+ex:alice a cco:ont00001262 ; rdfs:label "Alice" .
+ex:bob a cco:ont00001262 ; rdfs:label "Bob" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Groups (including organizations) and their members
+SELECT ?group ?member WHERE {
+  ?group a/rdfs:subClassOf* cco:ont00000300 ;
+         obo:BFO_0000115 ?member .
+}
+LIMIT 100
+```

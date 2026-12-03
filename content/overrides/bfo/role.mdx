@@ -1,0 +1,46 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000023
+---
+
+A role is something a bearer has because of its circumstances, not its make-up: being an employee, a reviewer, a customer, a member. Take the circumstances away and the bearer is physically unchanged. Role is one of ABI's WHY classes and among the most subclassed BFO terms in abi: `ABIOntology.ttl` mirrors it as ABI's [role](/abi/role) class (realized by some process, inhering in some material entity), the ABI process ledger declares an execution role for each ledger participant, and the Nexus process files add roles such as agent designer or server configurator. CCO's [Occupation Role](/cco/occupation-role) is the role used for jobs.
+
+### When to use it
+
+- For a responsibility or status someone holds in a context: job, membership, assignment.
+- Link the bearer with [bearer of](/bfo/bearer-of) and the processes that carry it out with [has realization](/bfo/has-realization).
+- Not for an innate ability (use [disposition](/bfo/disposition)) or a job title as text (that is a [Designative Information Content Entity](/cco/designative-information-content-entity)).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A role in the context of an organization, realized in daily work.
+ex:aliceCtoRole a cco:ont00000984 ;      # Occupation Role
+    rdfs:label "Alice's CTO role at Acme" ;
+    obo:BFO_0000197 ex:alice ;            # inheres in
+    cco:ont00001992 ex:acmeCorp ;         # has organizational context
+    obo:BFO_0000054 ex:aliceWorkAtAcme .  # has realization
+ex:alice a cco:ont00001262 ; rdfs:label "Alice" .
+ex:acmeCorp a cco:ont00001180 ; rdfs:label "Acme Corp" .
+ex:aliceWorkAtAcme a cco:ont00000228 ; rdfs:label "Alice working at Acme" .   # Planned Act
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Who holds which role, in which organization
+SELECT ?person ?role ?organization WHERE {
+  ?role a/rdfs:subClassOf* obo:BFO_0000023 ;
+        obo:BFO_0000197 ?person .
+  OPTIONAL { ?role cco:ont00001992 ?organization }
+}
+LIMIT 100
+```

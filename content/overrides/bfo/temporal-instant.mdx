@@ -1,0 +1,42 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000203
+---
+
+A temporal instant is a point in time with no duration: the moment a contract is signed, the start of a job, the time a tweet was posted. Instants bound [temporal regions](/bfo/temporal-region) through [has first instant](/bfo/has-first-instant) and [has last instant](/bfo/has-last-instant). `ABIOntology.ttl` declares ABI's [temporal instant](/abi/temporal-instant) equivalent to it, and the X application ontology links each tweet to the instant it was posted with "tweeted at". CCO adds subclasses such as [Unix Temporal Instant](/cco/unix-temporal-instant) and [Reference Time](/cco/reference-time).
+
+### When to use it
+
+- When several facts share the same moment, or when the moment bounds an interval.
+- Store the calendar value on the instant with a datatype property and keep the instant as the node other facts point to.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# An instant that closes one interval and opens the next.
+ex:handover a obo:BFO_0000203 ;          # temporal instant
+    rdfs:label "1 July 2026, 00:00 UTC" .
+ex:firstTerm a obo:BFO_0000038 ;         # one-dimensional temporal region
+    rdfs:label "First term" ;
+    obo:BFO_0000224 ex:handover .         # has last instant
+ex:secondTerm a obo:BFO_0000038 ;
+    rdfs:label "Second term" ;
+    obo:BFO_0000222 ex:handover .         # has first instant
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Intervals that start at a given instant
+SELECT ?interval ?label WHERE {
+  ?interval obo:BFO_0000222 ?instant .
+  ?instant rdfs:label "1 July 2026, 00:00 UTC" .
+  OPTIONAL { ?interval rdfs:label ?label }
+}
+```

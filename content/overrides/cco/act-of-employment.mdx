@@ -1,0 +1,50 @@
+---
+iri: https://www.commoncoreontologies.org/ont00001226
+---
+
+An Act of Employment is the association in which an organization assigns work to a person in exchange for pay. abi's personnel domain extends it: its own [Act of Employment](/applications/act-of-employment) is both a CCO Act of Employment and an [Act of Working](/applications/act-of-working), so an employment record carries everything the people module knows about a job (organization, site, period, occupation role, skills), plus the personnel data the organization keeps. The personnel module has a matching process file and a demo graph built on it.
+
+### When to use it
+
+- For paid work for an organization, when you hold the employer's records.
+- For a job seen from public information (a profile page), use ABI's [Act of Working](/applications/act-of-working) instead.
+- Link the employee with [has participant](/bfo/has-participant) and the employer with ABI's [for organization](/applications/for-organization).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Alice's employment at Acme, typed with ABI's personnel class.
+ex:aliceEmployment a abi:ActOfEmployment ;   # also a CCO Act of Employment
+    rdfs:label "Alice employed by Acme" ;
+    obo:BFO_0000057 ex:alice ;            # has participant
+    abi:forOrganization ex:acmeCorp ;
+    obo:BFO_0000199 ex:since2023 .        # occupies temporal region
+ex:alice a cco:ont00001262 ; rdfs:label "Alice" .
+ex:acmeCorp a cco:ont00001180 ; rdfs:label "Acme Corp" .
+ex:since2023 a obo:BFO_0000038 ; rdfs:label "From April 2023" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Headcount per employer
+SELECT ?organization (COUNT(DISTINCT ?person) AS ?employees) WHERE {
+  ?employment a/rdfs:subClassOf* cco:ont00001226 ;
+              obo:BFO_0000057 ?person ;
+              abi:forOrganization ?organization .
+  ?person a cco:ont00001262 .
+}
+GROUP BY ?organization
+ORDER BY DESC(?employees)
+```

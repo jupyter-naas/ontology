@@ -6,13 +6,25 @@ sidebar_position: 1
 
 import OntologyGraph from '@site/src/components/OntologyGraph';
 
-# Basic Formal Ontology (BFO) - Slim
+# Basic Formal Ontology (BFO)
 
-The **BFO Slim** provides the essential foundational framework for the Naas Ontology. This is a focused subset of [BFO 2020](https://github.com/bfo-ontology) containing only the core classes needed for AI agent and system modeling.
+**Basic Formal Ontology (BFO)** is the top-level ontology under everything on this site. It is a small set of very general classes (continuant, occurrent, quality, role, process...) and the relations between them, standardized as ISO/IEC 21838-2. ABI ships BFO 2020 (`bfo-core.ttl`) in its `naas-abi-core` package, and every CCO, ABI and application class is a subclass of one of these terms.
 
-## BFO 7 Buckets Framework
+The pages in this section are generated from that file. A BFO page is indexed by search engines when ABI uses the term outside BFO and CCO, so the page can say where; the others stay available for navigation.
 
-BFO organizes reality using the mnemonic: *"What and who are the materials, how-they-are their qualities, why they can do something are realizable, how-it-happens is the process, when and where give time and space, and how-we-know is the information."*
+## The seven buckets
+
+ABI reads BFO through seven questions, the "seven buckets". Each class in an ABI model answers one of them:
+
+| Bucket | Question | BFO class |
+|---|---|---|
+| WHO / WHAT | What material things take part? | [material entity](/bfo/material-entity) |
+| WHERE | Where does it happen? | [site](/bfo/site), [spatial region](/bfo/spatial-region) |
+| WHEN | When does it happen? | [temporal region](/bfo/temporal-region), [temporal instant](/bfo/temporal-instant) |
+| HOW IT IS | What is it like? | [quality](/bfo/quality) |
+| WHY | What can it do, what position does it hold? | [role](/bfo/role), [disposition](/bfo/disposition), [function](/bfo/function) |
+| HOW IT HAPPENS | What happens? | [process](/bfo/process) |
+| HOW WE KNOW | What information records it? | [generically dependent continuant](/bfo/generically-dependent-continuant) |
 
 <OntologyGraph
   title="BFO entity hierarchy and the seven buckets"
@@ -41,14 +53,40 @@ BFO organizes reality using the mnemonic: *"What and who are the materials, how-
   ]}
 />
 
-## Navigation Guide
+## Key classes
 
-- **[Continuant](/bfo/continuant)** - Entities that persist through time
-- **[Occurrent](/bfo/occurrent)** - Entities that happen in time (includes spatial & temporal regions)
-- **[Relations](/bfo/relations)** - Fundamental connections between entities
+- **[Entity](/bfo/entity)**: the root. Everything is either a [continuant](/bfo/continuant) or an [occurrent](/bfo/occurrent).
+- **Continuants** exist in full at any time they exist:
+  - [independent continuant](/bfo/independent-continuant), [material entity](/bfo/material-entity), [object](/bfo/object), [object aggregate](/bfo/object-aggregate), [site](/bfo/site);
+  - [specifically dependent continuant](/bfo/specifically-dependent-continuant): [quality](/bfo/quality), [realizable entity](/bfo/realizable-entity), [role](/bfo/role), [disposition](/bfo/disposition), [function](/bfo/function);
+  - [generically dependent continuant](/bfo/generically-dependent-continuant): information that can be copied from one bearer to another.
+- **Occurrents** unfold in time: [process](/bfo/process), [process boundary](/bfo/process-boundary), [history](/bfo/history), [temporal region](/bfo/temporal-region), [temporal instant](/bfo/temporal-instant).
 
-## See Also
+## Key relations
 
-- [Ontology Essentials - Top-Level](/ontology-essentials/top-level) - Detailed BFO implementation in Naas
-- [CCO Extensions](/cco) - Mid-level concepts building on BFO
-- [Process-Centric Routing](/ontology-essentials/process-routing) - BFO-based AI routing
+- [has participant](/bfo/has-participant) / [participates in](/bfo/participates-in): a process and the continuants involved in it.
+- [occurs in](/bfo/occurs-in) and [occupies temporal region](/bfo/occupies-temporal-region): where and when a process happens.
+- [bearer of](/bfo/bearer-of) / [inheres in](/bfo/inheres-in): a quality or realizable entity and the thing that has it.
+- [realizes](/bfo/realizes): a process brings about a role, disposition or function.
+- [generically depends on](/bfo/generically-depends-on) and [is concretized by](/bfo/is-concretized-by): information and its carriers.
+- [continuant part of](/bfo/continuant-part-of) and [located in](/bfo/located-in): parts and locations.
+
+## FAQ
+
+### What is the difference between a continuant and an occurrent?
+
+A continuant (a person, a document, a role) exists as a whole at every moment it exists and can change over time. An occurrent (a meeting, a job, a period) unfolds in time and has temporal parts: the first hour of a meeting is a part of the meeting.
+
+### Why do ABI models use BFO IRIs such as `BFO_0000015`?
+
+BFO identifies its terms with OBO identifiers (`http://purl.obolibrary.org/obo/BFO_0000015` is process). The label can be translated or reworded; the identifier stays. ABI's own mirror classes (for example [abi:process](/abi/process)) are declared equivalent to these BFO classes.
+
+### Why are some BFO pages not indexed by search engines?
+
+A BFO term that no ABI file uses outside BFO and CCO has nothing to add to the official BFO documentation, so its page carries `noindex, follow`. It is still part of the site, the sidebar and the hierarchy diagrams.
+
+## See also
+
+- [Top-level ontology](/ontology-essentials/top-level): how ABI applies BFO and the seven buckets.
+- [Common Core Ontologies](/cco): mid-level classes defined on top of BFO.
+- [Process-centric routing](/ontology-essentials/process-routing): routing AI work by BFO process type.

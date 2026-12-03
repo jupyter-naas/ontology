@@ -1,0 +1,60 @@
+---
+iri: http://ontology.naas.ai/x/Tweet
+---
+
+A Tweet, in the ABI X (Twitter) application ontology, is one post published on X. It is information, a [generically dependent continuant](/bfo/generically-dependent-continuant): the same post exists in every copy of it. Its data properties mirror the X v2 API fields ([tweet id](/applications/tweet-id), [tweet text](/applications/tweet-text), [tweet created at](/applications/tweet-created-at), [conversation id](/applications/conversation-id)). Its author is an [X user](/applications/x-user) account ([is authored by](/applications/is-authored-by)), which can in turn be the account of a person. Engagement counts are not on the tweet itself but on a separate [tweet public metrics](/applications/tweet-public-metrics) node ([has public metrics](/applications/has-public-metrics)), and replies, quotes and retweets are links between tweets ([replies to tweet](/applications/replies-to-tweet), [quotes tweet](/applications/quotes-tweet), [retweets tweet](/applications/retweets-tweet)).
+
+### When to use it
+
+- For posts ingested from the X API, one individual per tweet id.
+- Read counts (likes, retweets, replies, impressions) through `has public metrics`, as the X SPARQL queries do.
+- A tweet kept only as context for another one (the parent of a reply, a quoted or retweeted original) is also typed [referenced tweet](/applications/referenced-tweet); the ranking queries exclude those.
+
+### Turtle example
+
+```turtle
+@prefix x: <http://ontology.naas.ai/x/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://example.org/> .
+
+ex:tweet1 a x:Tweet ;
+    x:tweet_id "1790000000000000001" ;
+    x:tweet_text "Shipping a new release of our ontology today." ;
+    x:tweet_created_at "2026-05-12T09:30:00Z"^^xsd:dateTime ;
+    x:isAuthoredBy ex:account ;
+    x:hasPublicMetrics ex:tweet1Metrics .
+
+ex:account a x:XUser ;
+    x:author_id "12345" ;
+    x:username "example_account" .
+
+ex:tweet1Metrics a x:TweetPublicMetrics ;
+    x:like_count 42 ;
+    x:retweet_count 7 ;
+    x:reply_count 3 .
+
+# A reply to it.
+ex:tweet2 a x:Tweet ;
+    x:tweet_id "1790000000000000002" ;
+    x:repliesToTweet ex:tweet1 .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX x: <http://ontology.naas.ai/x/>
+
+# Most-liked tweets, without the referenced (context-only) ones
+# (as in the X module's find_top_liked_tweets query).
+SELECT ?tweet ?text ?likes ?username WHERE {
+  ?tweet a x:Tweet ;
+         x:hasPublicMetrics ?metrics .
+  FILTER NOT EXISTS { ?tweet a x:ReferencedTweet }
+  ?metrics x:like_count ?likes .
+  OPTIONAL { ?tweet x:tweet_text ?text }
+  OPTIONAL { ?tweet x:isAuthoredBy ?author . ?author x:username ?username }
+}
+ORDER BY DESC(?likes)
+LIMIT 10
+```

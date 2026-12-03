@@ -1,0 +1,43 @@
+---
+iri: http://ontology.naas.ai/abi/ProcessStep
+---
+
+An ABI process step is one suggested step of a process in the ABI process ledger (`ABIProcessLedgerOntology.ttl` and the `ABIS*P*` process files): "Onboarding · Create staff record", "Onboarding · Assign role", "Onboarding · Grant access". Each step is a [process](/bfo/process) class that is an [occurrent part of](/bfo/occurrent-part-of) its ledger process, with a step number. The ledger is a draft: its files say it is a *simulated ledger hypothesis, not validated with ABI*, and the step order is a specification, not observed timing.
+
+### When to use it
+
+- To read or extend the ledger's process breakdown (37 processes, 111 steps in the pinned revision).
+- For real runs, create individuals of the step classes and order them with [precedes](/bfo/precedes); the class-level order only says what is expected.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# One onboarding run and its first two steps, as observed.
+ex:onboardingAlice a abi:S1P1 ;          # Onboarding
+    rdfs:label "Onboarding of Alice" ;
+    obo:BFO_0000117 ex:createRecord , ex:assignRole .   # has occurrent part
+ex:createRecord a abi:S1P1Step1 ;        # Onboarding · Create staff record
+    obo:BFO_0000063 ex:assignRole .       # precedes
+ex:assignRole a abi:S1P1Step2 .          # Onboarding · Assign role
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Step classes of the ledger, with their position
+SELECT ?step ?label ?number WHERE {
+  ?step rdfs:subClassOf abi:ProcessStep ;
+        rdfs:label ?label .
+  OPTIONAL { ?step abi:stepNumber ?number }
+}
+ORDER BY ?label ?number
+```

@@ -1,0 +1,73 @@
+---
+iri: http://ontology.naas.ai/abi/ActOfWorking
+---
+
+An Act of Working, in the ABI people module, is one job a person did: a [planned act](/cco/planned-act) performed for an [organization](/abi/organization), at a [site](/abi/site), over a [temporal region](/abi/temporal-region). It is the process side of an experience line on a profile. The act realizes the person's [occupation role](/applications/occupation-role), which carries the job title, and it develops [skills](/applications/skill). The person is linked both ways: [has act of working](/applications/has-act-of-working) from the person, [is act of working of](/applications/is-act-of-working-of) from the act.
+
+### When to use it
+
+- For each job, position or engagement in a person's working history: one act per role and organization.
+- Put the period on the act's temporal region ([has first instant](/abi/has-first-instant), [has last instant](/abi/has-last-instant)). An ongoing job has no last instant.
+- Put the job title on the occupation role the act realizes ([job title](/applications/job-title-people)), not on the act or the person.
+- Use [for client](/applications/for-client) when the work is done for a client of the employer, as in consulting.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://example.org/> .
+
+# "Account Manager @ Translation Corp", Feb 2017 to Dec 2019, in Paris.
+ex:frank a abi:Person ;
+    rdfs:label "Frank Moreau" ;
+    abi:hasActOfWorking ex:frankAtTranslationCorp .
+
+ex:frankAtTranslationCorp a abi:ActOfWorking ;
+    rdfs:label "Account Manager @ Translation Corp" ;
+    abi:isActOfWorkingOf ex:frank ;
+    abi:hasParticipant ex:frank ;
+    abi:forOrganization ex:translationCorp ;
+    abi:occursIn ex:paris ;
+    abi:occupiesTemporalRegion ex:frankPeriod ;
+    abi:realizes ex:frankAccountManagerRole ;
+    abi:developsSkill ex:frankAccountManagement ;
+    abi:employment_type "Full-time" .
+
+ex:translationCorp a abi:Organization ; rdfs:label "Translation Corp" .
+ex:paris a abi:Site ; rdfs:label "Paris" .
+ex:frankAccountManagerRole a abi:OccupationRole ;
+    abi:job_title "Account Manager" .
+ex:frankAccountManagement a abi:Skill ; abi:skill_name "Account management" .
+
+ex:frankPeriod a abi:TemporalRegion ;
+    rdfs:label "Feb 2017 – Dec 2019" ;
+    abi:hasFirstInstant ex:frankStart ;
+    abi:hasLastInstant ex:frankEnd .
+ex:frankStart a abi:TemporalInstant ; abi:instant_date "2017-02-01"^^xsd:date .
+ex:frankEnd a abi:TemporalInstant ; abi:instant_date "2019-12-31"^^xsd:date .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Working history of every person, most recent first
+# (a shorter version of the people module's find_working_experiences query).
+SELECT ?personLabel ?jobTitle ?orgLabel ?start ?end WHERE {
+  ?person a abi:Person ;
+          rdfs:label ?personLabel ;
+          abi:hasActOfWorking ?working .
+  OPTIONAL { ?working abi:forOrganization ?org . ?org rdfs:label ?orgLabel . }
+  OPTIONAL { ?working abi:realizes ?role . ?role abi:job_title ?jobTitle . }
+  OPTIONAL {
+    ?working abi:occupiesTemporalRegion ?period .
+    OPTIONAL { ?period abi:hasFirstInstant ?first . ?first abi:instant_date ?start . }
+    OPTIONAL { ?period abi:hasLastInstant ?last . ?last abi:instant_date ?end . }
+  }
+}
+ORDER BY ?personLabel DESC(?start)
+```

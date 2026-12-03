@@ -1,0 +1,46 @@
+---
+iri: https://www.commoncoreontologies.org/ont00001175
+---
+
+In CCO a Language is information that prescribes a canonical format for communication: English, French, Python, SPARQL. It is shared content, not something a person has. abi's people module keeps the two apart: what a person has is a [Language Capability](/applications/language-capability), a quality that inheres in them, and the capability points to the CCO language with [of language](/applications/of-language). Acts of working, studying or certification develop language capabilities ([develops language capability](/applications/develops-language-capability)).
+
+### When to use it
+
+- One individual per language, shared by every person, document and capability that refers to it.
+- Use [Natural Language](/cco/natural-language) for human languages and Artificial Language for programming or formal languages.
+- A document's language: [uses language](/cco/uses-language) from the document's carrier.
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Alice speaks French: a capability she bears, about a shared language.
+ex:alice a abi:Person ;
+    rdfs:label "Alice" ;
+    abi:hasLanguageCapability ex:aliceFrench .
+ex:aliceFrench a abi:LanguageCapability ;
+    rdfs:label "Alice's French (native)" ;
+    abi:ofLanguage ex:french .
+ex:french a cco:ont00000496 ;            # Natural Language
+    rdfs:label "French" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Number of people per language
+SELECT ?languageLabel (COUNT(DISTINCT ?person) AS ?speakers) WHERE {
+  ?person abi:hasLanguageCapability ?capability .
+  ?capability abi:ofLanguage ?language .
+  ?language rdfs:label ?languageLabel .
+}
+GROUP BY ?languageLabel
+ORDER BY DESC(?speakers)
+```

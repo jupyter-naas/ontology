@@ -1,0 +1,44 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000016
+---
+
+A disposition is a tendency a thing has because of how it is built: a disk's tendency to fail, a person's learned ability, a system's tendency to fall back to another provider. If the disposition disappears, the bearer has physically changed. It is ABI's other WHY class next to [role](/bfo/role). `ABIOntology.ttl` mirrors it as ABI's [disposition](/abi/disposition) class with a [has material basis](/bfo/has-material-basis) restriction; the organizations module declares human and technological capabilities under it, the WSR module streaming and orbital propagation dispositions, and the Nexus processes behaviours such as cascade delete and fallback.
+
+### When to use it
+
+- For "can do" or "tends to" statements that come from the bearer itself.
+- Use [function](/bfo/function) when the tendency is what the thing was designed for.
+- Use [role](/bfo/role) when it comes from the context rather than from the bearer.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A battery's disposition to overheat, grounded in one of its cells.
+ex:batteryPack a cco:ont00000995 ;       # Material Artifact
+    rdfs:label "Battery pack 7" ;
+    obo:BFO_0000196 ex:overheatRisk .     # bearer of
+ex:overheatRisk a obo:BFO_0000016 ;      # disposition
+    rdfs:label "Disposition of battery pack 7 to overheat" ;
+    obo:BFO_0000218 ex:damagedCell .      # has material basis
+ex:damagedCell a obo:BFO_0000040 ;       # material entity
+    rdfs:label "Damaged cell 3 of battery pack 7" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Dispositions that have been realized at least once
+SELECT ?disposition ?process WHERE {
+  ?disposition a/rdfs:subClassOf* obo:BFO_0000016 ;
+               obo:BFO_0000054 ?process .   # has realization
+}
+LIMIT 100
+```

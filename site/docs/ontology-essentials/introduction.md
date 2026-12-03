@@ -7,11 +7,13 @@ import OntologyGraph from '@site/src/components/OntologyGraph';
 
 # Introduction
 
-The **Naas Ontology** is a comprehensive semantic framework that systematically incorporates **Basic Formal Ontology (BFO)** and **Common Core Ontologies (CCO)**, extending them through domain-specific and application-level ontologies for AI-powered knowledge management.
+The **Naas Ontology** is the vocabulary of [ABI](/abi), the Agentic Brain Infrastructure: the classes and relations ABI's agents use to store and query knowledge. It reuses two standard ontologies, **Basic Formal Ontology (BFO)** and the **Common Core Ontologies (CCO)**, and extends them with ABI's own classes and with the ontologies of the ABI marketplace modules.
 
-## Ontological Architecture
+This site documents every class and property of those ontologies, one page per term, generated from the `.ttl` files of the [ABI repository](https://github.com/jupyter-naas/abi). Each page gives the term's IRI, definition, place in the hierarchy and properties, and lists the ABI files that use it.
 
-The Naas Ontology follows a principled 4-level hierarchy based on ontological abstraction:
+## Four levels
+
+The ontology is organized in four levels, from the most general to the most specific:
 
 <OntologyGraph
   title="The four ontology levels, from BFO to the applications"
@@ -30,35 +32,43 @@ The Naas Ontology follows a principled 4-level hierarchy based on ontological ab
   edges={['A -> B', 'B -> C', 'C -> D']}
 />
 
-## Core Principles
+- **[BFO](/bfo)**, the top level: the most general categories, such as [process](/bfo/process), [quality](/bfo/quality), [role](/bfo/role) and [generically dependent continuant](/bfo/generically-dependent-continuant) (information).
+- **[CCO](/cco)**, the mid level: classes shared across domains, such as [person](/cco/person), [organization](/cco/organization), [planned act](/cco/planned-act) and [information content entity](/cco/information-content-entity).
+- **[ABI](/abi)**, the domain level: ABI's own classes, from [person](/abi/person) and [organization](/abi/organization) to the [agents](/abi/agent) and [workspaces](/abi/workspace) of its platform.
+- **[Applications](/applications)**, the application level: the marketplace modules, such as people ([act of working](/applications/act-of-working)), organizations ([strategic alliance](/applications/strategic-alliance)) or X ([tweet](/applications/tweet)).
 
-### 1. BFO Foundation
-All concepts are grounded in Basic Formal Ontology's systematic categorization:
+## Core principles
+
+### 1. Everything is grounded in BFO
+
+Every class is, directly or through its parents, a subclass of a BFO class. That is what lets ABI combine data from different modules: a LinkedIn position, a GitHub pull request and an employment contract are all placed in the same small set of categories.
 
 ```turtle
-@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix abi: <http://ontology.naas.ai/abi/> .
 
-# Everything starts with BFO Entity
-bfo:BFO_0000001 a owl:Class ;
-    rdfs:label "Entity"@en ;
-    skos:definition "An entity is anything that exists or has existed or will exist"@en .
+# ABI's process class is the BFO process class (BFO_0000015).
+abi:Process a owl:Class ;
+    owl:equivalentClass obo:BFO_0000015 .
 ```
 
-### 2. Systematic Extension
-Each level builds systematically on the previous, maintaining ontological rigor:
+### 2. Seven questions, seven buckets
 
-- **BFO** provides the foundational categories
-- **CCO** adds common-sense concepts
-- **Domain** ontologies specify particular domains
-- **Application** ontologies handle implementation details
+ABI models answer seven questions with seven BFO categories: WHO/WHAT (material entity), WHERE (site), WHEN (temporal region), HOW IT IS (quality), WHY (role, disposition), HOW IT HAPPENS (process) and HOW WE KNOW (information). The [top-level page](/ontology-essentials/top-level) explains each one.
 
-### 3. Process-Centric AI Routing
-The ontology enables intelligent routing based on BFO's process categorization rather than specific AI models.
+### 3. Each level only extends the one above
 
-## Modular AI Integration
+BFO provides the categories, CCO the common concepts, ABI the concepts of its platform and domains, and application ontologies the details of one source or integration. A level does not change the meaning of the terms above it; it adds subclasses, properties and axioms.
 
-Each AI module in the ABI system extends the core ontological framework:
+### 4. Processes drive the routing
+
+Because ABI models work as BFO processes, it can route a request by the kind of process it asks for rather than by a specific AI model. See [process-centric routing](/ontology-essentials/process-routing).
+
+## Modular AI integration
+
+Each ABI module ships its own ontology files next to its code:
 
 <OntologyGraph
   title="Core ontology module and the ontologies of the AI modules"
@@ -82,30 +92,16 @@ Each AI module in the ABI system extends the core ontological framework:
   edges={['A -> B', 'A -> C', 'A -> D', 'A -> E', 'B -> B1', 'C -> C1', 'D -> D1', 'E -> E1']}
 />
 
-## Implementation in ABI
+## How ABI uses the ontology
 
-The Naas Ontology is operationalized through the **Agentic Brain Infrastructure (ABI)**:
+- **Knowledge graph.** ABI loads these ontologies and the data built on them into its triple store, and queries them with SPARQL.
+- **Queries for agents.** Modules ship [templatable SPARQL queries](/abi/templatable-sparql-query): stored queries with an intent description, which an agent picks and fills in from a user's question.
+- **Events.** What ABI's services do (triples inserted, an agent routed a conversation, a secret set) is recorded as events, all subclasses of [log process](/abi/log-process).
 
-### Ontology Engineering Agents
-- **OntologyEngineerAgent** - BFO expert for ontology development
-- **EntitytoSPARQLAgent** - Extract entities and generate SPARQL
-- **KnowledgeGraphBuilderAgent** - Manage knowledge graphs
+## Next steps
 
-### Processing Infrastructure
-- **Pipelines** - SPARQL operations, workflow management
-- **Workflows** - Complex multi-step processes
-- **Validation** - Ensure BFO compliance and consistency
-
-## Next Steps
-
-Explore each level of the ontological hierarchy:
-
-1. **[Top-Level](/ontology-essentials/top-level)** - Understanding the 7 Buckets framework
-2. **[Mid-Level](/ontology-essentials/mid-level)** - Common Core Ontologies integration
-3. **[Domain-Level](/ontology-essentials/domain-level)** - AI Agent, Organization, and other domains
-4. **[Application-Level](/ontology-essentials/application-level)** - Foundry integration and data sources
-5. **[Process-Centric Routing](/ontology-essentials/process-routing)** - AI routing based on cognitive processes
-
----
-
-*The Naas Ontology provides a principled foundation for AI-powered knowledge management, systematically building from formal ontological principles to practical implementation.*
+1. **[Top-level](/ontology-essentials/top-level)**: BFO and the seven buckets.
+2. **[Mid-level](/ontology-essentials/mid-level)**: how ABI uses the Common Core Ontologies.
+3. **[Domain-level](/ontology-essentials/domain-level)**: ABI's domain ontologies.
+4. **[Application-level](/ontology-essentials/application-level)**: ontologies of integrations and data sources.
+5. **[Process-centric routing](/ontology-essentials/process-routing)**: routing AI work by process type.

@@ -1,0 +1,42 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000433
+---
+
+An Act of Association is a social act in which agents join together: employment, membership, a meeting, a professional connection. In abi, the LinkedIn application ontology defines its [Act of Connection](/applications/act-of-connection) (two people becoming connected on LinkedIn) as a subclass, with a dedicated process file, and the Sales Navigator (`sanax`) queries walk associations to find a company's employees and their tenure. [Act of Employment](/cco/act-of-employment) is its best-known subclass.
+
+### When to use it
+
+- For the event of agents coming or being together: joining, connecting, meeting.
+- Keep the lasting relationship as roles (an employee role, a member role) realized by the act.
+- Use [Act of Employment](/cco/act-of-employment) for paid work for an organization.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix linkedin: <http://ontology.naas.ai/abi/linkedin/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A LinkedIn connection between two people, and when it happened.
+ex:aliceBobConnection a linkedin:ActOfConnection ;   # an Act of Association
+    rdfs:label "Alice and Bob connect on LinkedIn" ;
+    linkedin:hasConnectionOwner ex:alice ;
+    linkedin:hasConnectedPerson ex:bob ;
+    obo:BFO_0000199 ex:connectedOn .      # occupies temporal region
+ex:connectedOn a obo:BFO_0000203 ; rdfs:label "12 May 2025" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Associations of every kind in the graph
+SELECT ?type (COUNT(?act) AS ?acts) WHERE {
+  ?act a ?type .
+  ?type rdfs:subClassOf* cco:ont00000433 .
+}
+GROUP BY ?type
+```

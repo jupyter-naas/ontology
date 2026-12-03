@@ -8,11 +8,9 @@ import OntologyGraph from '@site/src/components/OntologyGraph';
 
 # Agentic Brain Infrastructure (ABI)
 
-**ABI** provides AI-specific ontological concepts that extend BFO and CCO for artificial intelligence systems, agents, and workflows.
+**ABI** (Agentic Brain Infrastructure) is the open-source framework by Naas for building AI agents on top of a knowledge graph. Its ontology, documented in this section, is what ABI's agents read and write: the classes and properties of the `http://ontology.naas.ai/abi/` namespace (and of the Nexus platform, `http://ontology.naas.ai/nexus/`), declared in the `naas-abi` and `naas-abi-core` packages. Every ABI class is placed under [BFO](/bfo) and, where one fits, a [CCO](/cco) class.
 
-## ABI Architecture
-
-ABI extends the ontological hierarchy with AI-focused concepts:
+## ABI on top of BFO and CCO
 
 <OntologyGraph
   title="ABI extensions on top of BFO and CCO"
@@ -39,33 +37,49 @@ ABI extends the ontological hierarchy with AI-focused concepts:
   ]}
 />
 
-## Domain-Level Ontologies
+## What the ABI ontology covers
 
-- **[AIAgent](/abi/AIAgent)** - AI systems, agents, model instances, and capabilities
-- **[Capability](/abi/Capability)** - Cognitive capabilities following Smith & Beverley framework
-- **[Message](/abi/Message)** - Communication processes and messaging roles (BFO-based)
-- **[Offering](/abi/Offering)** - Products, services, solutions, and market segments
-- **[Organization](/abi/Organization)** - Commercial entities, strategic alliances, and partnerships
-- **[Person](/abi/Person)** - Individual persons, skills, and professional relationships
+### The seven buckets
 
-## Process-Level Ontologies
+ABI declares one mirror class per BFO bucket, each equivalent to its BFO class, so that ABI models can be written in the `abi:` namespace: [material entity](/abi/material-entity), [site](/abi/site), [temporal region](/abi/temporal-region), [temporal instant](/abi/temporal-instant), [quality](/abi/quality), [role](/abi/role), [disposition](/abi/disposition), [process](/abi/process) and [generically dependent continuant](/abi/generically-dependent-continuant). The usual relations come with them: [has participant](/abi/has-participant), [occurs in](/abi/occurs-in-97dd3b), [realizes](/abi/realizes-3e27cb), [inheres in](/abi/inheres-in), [occupies temporal region](/abi/occupies-temporal-region).
 
-- **[Templatable SPARQL](/abi/SparqlQueries)** - Query templates and intent mapping system
+### People, organizations and places
 
-## Key Features
+- [Person](/abi/person) and [Organization](/abi/organization), equivalent to their CCO counterparts.
+- [Geospatial region](/abi/geospatial-region) and its subclasses ([country](/abi/country-class), [city](/abi/city), [continent](/abi/continent)), [geospatial location](/abi/geospatial-location), [address](/abi/address).
+- [Offering](/abi/offering), [product](/abi/product), [service](/abi/service), [market segment](/abi/market-segment).
+- [Document content entity](/abi/document-content-entity) and [data source](/abi/data-source).
 
-### Process-Centric Routing
-ABI enables intelligent agent selection based on cognitive processes rather than specific AI models.
+### The Nexus platform
 
-### Ontological Grounding
-All AI concepts are systematically grounded in BFO categories for consistency and interoperability.
+The Nexus ontology describes ABI's own platform: [agents](/abi/agent), [AI models](/abi/ai-model), [workspaces](/abi/workspace), [conversations](/abi/conversation), [organizations](/abi/nexus-organization) and [servers](/abi/server), plus the platform actions on them ([create workspace](/abi/create-workspace), [add user to workspace](/abi/add-user-to-workspace)...).
 
-### Modular Architecture
-Each AI module extends the core framework with specialized capabilities.
+### Events and queries
 
-## See Also
+- Every event ABI's services record is a [log process](/abi/log-process): triple store events such as [TriplesInserted](/abi/triplesinserted), agent events such as [AgentRouted](/abi/agentrouted), and events of the vector store, bus, cache, key-value store, secrets, e-mail and object storage services.
+- A [templatable SPARQL query](/abi/templatable-sparql-query) is a stored query with an intent description and [query arguments](/abi/query-argument). Agents pick one from the user's question and fill in its arguments.
 
-- [Applications](/applications) - Specific application integrations extending ABI concepts
-- [Ontology Essentials - Domain-Level](/ontology-essentials/domain-level) - Detailed ABI implementation
-- [Process-Centric Routing](/ontology-essentials/process-routing) - AI routing based on cognitive processes
-- [CCO Extensions](/cco) - Mid-level concepts that ABI extends
+### Process ledger (draft)
+
+The [ABI process specification](/abi/abi-process-specification) and [ABI process step](/abi/abi-process-step) classes, and the ledger process types around them, describe proposed processes. Their definitions mark them as a simulated ledger hypothesis that has not been validated with ABI.
+
+## FAQ
+
+### What is the difference between ABI and Applications?
+
+This section holds the core ABI ontology, declared in the `naas-abi` and `naas-abi-core` packages. [Applications](/applications) holds the ontologies of the `naas-abi-marketplace` modules: domains such as people, organizations and personnel, and integrations such as LinkedIn, GitHub or X.
+
+### Why do some ABI pages have a slug suffix, like `/abi/occurs-in-97dd3b`?
+
+When two terms of the same section would get the same URL (same label), the generator tells them apart with a suffix: `-class` or `-property`, the module name, or a short hash of the IRI. Once published, a URL does not change.
+
+### Why are some ABI pages not indexed by search engines?
+
+A term without a definition, that no other ABI file uses, has only a label and a table of properties. Its page carries `noindex, follow` until the definition is written in the ABI repository.
+
+## See also
+
+- [Applications](/applications): marketplace modules built on ABI.
+- [Domain-level ontologies](/ontology-essentials/domain-level): how ABI models a domain.
+- [Process-centric routing](/ontology-essentials/process-routing): AI routing based on cognitive processes.
+- [Common Core Ontologies](/cco): the mid-level classes ABI extends.

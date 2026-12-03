@@ -1,0 +1,42 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000995
+---
+
+A Material Artifact is a physical thing made by some agent to fulfil a function: a laptop, a server, a vehicle, a building. CCO's artifact branch is large (57 direct subclasses, from containers to communication systems), and [Facility](/cco/facility) is the part of it abi uses: office buildings, educational facilities and commercial facilities appear in the people, personnel and organizations modules. For software and data, use information classes instead: the content is a [generically dependent continuant](/bfo/generically-dependent-continuant) carried by a material artifact.
+
+### When to use it
+
+- For hardware and physical equipment that takes part in your processes.
+- Describe what it is for with an artifact function (a [function](/bfo/function) it bears).
+- Use [Facility](/cco/facility) for buildings and campuses.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A server used by an organization, carrying a deployed model's files.
+ex:gpuServer a cco:ont00000995 ;         # Material Artifact
+    rdfs:label "GPU server gpu-01" ;
+    cco:ont00001925 ex:acmeCorp ;         # is used by
+    obo:BFO_0000101 ex:modelWeights .     # is carrier of
+ex:acmeCorp a cco:ont00001180 ; rdfs:label "Acme Corp" .
+ex:modelWeights a obo:BFO_0000031 ; rdfs:label "Fine-tuned model weights v3" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Equipment per organization
+SELECT ?organization (COUNT(?artifact) AS ?artifacts) WHERE {
+  ?artifact a/rdfs:subClassOf* cco:ont00000995 ;
+            cco:ont00001925 ?organization .
+}
+GROUP BY ?organization
+```

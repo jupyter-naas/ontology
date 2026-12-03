@@ -1,0 +1,45 @@
+---
+iri: http://ontology.naas.ai/abi/LogProcess
+---
+
+Log process is the root of every event ABI records. The event service ontology (`EventOntology.ttl` in abi-core) states the rule: *all event types published through the EventService must be subclasses of LogProcess*. Each abi-core service declares its events under it: the agent service (user message received, model called, tool called, tool responded, routed, invocation completed), the bus, cache, key-value, object storage, triple store, vector store, secret, e-mail, dataset and coding environment services. Every event carries the same data properties: [created at](/abi/created-at-62b06f), [actor user id](/abi/actor-user-id), [actor container](/abi/actor-container) and [triggered via](/abi/triggered-via).
+
+### When to use it
+
+- For a new kind of event your service publishes: subclass log process in the service's event ontology.
+- Store identifiers, never names or e-mail addresses, on events: the event ontology resolves user IDs against the identity graph of the deploying app.
+- It is a [process](/bfo/process): use process relations when an event needs participants or parts.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix agent: <http://ontology.naas.ai/abi/agent/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://example.org/> .
+
+# One event from the agent service.
+ex:event42 a agent:AgentToolCalled ;     # subclass of log process
+    rdfs:label "Agent called the web search tool" ;
+    abi:createdAt "2026-11-24T09:15:02Z"^^xsd:dateTime ;
+    abi:actorUserId "user-7f3a" ;
+    abi:triggeredVia "api" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Event counts per type over a day
+SELECT ?type (COUNT(?event) AS ?events) WHERE {
+  ?event a ?type ;
+         abi:createdAt ?at .
+  ?type rdfs:subClassOf* abi:LogProcess .
+  FILTER(?at >= "2026-11-24T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>)
+}
+GROUP BY ?type
+ORDER BY DESC(?events)
+```

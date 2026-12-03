@@ -1,0 +1,49 @@
+---
+iri: https://www.commoncoreontologies.org/ont00001180
+---
+
+CCO's Organization is the class abi uses for companies, institutions, departments and any group of agents with members and rules. ABI's [Organization](/abi/organization) (`OrganizationOntology.ttl`) is declared equivalent to it. The organizations module of the ABI marketplace builds its company intelligence on it: [has legal name](/applications/has-legal-name), [has industry](/applications/has-industry), [has headquarters](/applications/has-headquarters) and [has parent organization](/applications/has-parent-organization) all have Organization as domain, and its queries (`find_organizations_by_name`, `find_organizations_by_industry`, `find_subsidiaries`, `find_alliances_by_organization`) all start from `?organization a cco:ont00001180`. These templatable queries carry an intent description, which is how ABI agents pick one to answer a question such as "what do we know about this company?".
+
+### When to use it
+
+- For any organized group that can act, own things and have members: a company, a university, a public body, a team.
+- Use a subclass when you know it: [Commercial Organization](/cco/commercial-organization), [Educational Organization](/cco/educational-organization), [Government Organization](/cco/government-organization).
+- Name it with a [Legal Name](/cco/legal-name) through [has legal name](/applications/has-legal-name), and keep its brand or ticker as separate information entities.
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A company, its legal name and its parent organization.
+ex:acmeFrance a cco:ont00001180 ;        # Organization
+    rdfs:label "Acme France" ;
+    abi:hasLegalName ex:acmeFranceLegalName ;
+    abi:hasParentOrganization ex:acmeCorp .
+ex:acmeFranceLegalName a cco:ont00001331 ;   # Legal Name
+    rdfs:label "Acme France SAS" .
+ex:acmeCorp a cco:ont00001180 ;
+    rdfs:label "Acme Corp" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Organizations by name, with their industry
+# (simplified from ABI's find_organizations_by_name query)
+SELECT ?organization ?label ?industryLabel WHERE {
+  ?organization a cco:ont00001180 ;
+                rdfs:label ?label .
+  FILTER(CONTAINS(LCASE(STR(?label)), "acme"))
+  OPTIONAL { ?organization abi:hasIndustry ?industry .
+             ?industry rdfs:label ?industryLabel . }
+}
+ORDER BY ?label
+```

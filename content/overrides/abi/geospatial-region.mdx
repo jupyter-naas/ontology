@@ -1,0 +1,44 @@
+---
+iri: http://ontology.naas.ai/abi/GeospatialRegion
+---
+
+ABI's geospatial region is a [site](/abi/site) at or near the surface of the Earth, declared equivalent to CCO's [Geospatial Region](/cco/geospatial-region) in `GeospatialRegionOntology.ttl`. ABI gives it a practical hierarchy for addresses and profiles: [continent](/abi/continent), [country](/abi/country-class), first-order and second-order administrative regions (a French région, a département), local administrative regions and [city](/abi/city). It is the WHERE of most ABI processes: the ABI process ledger's execution sites and the people module's acts of working occur in geospatial regions.
+
+### When to use it
+
+- For a named place: a country, a region, a city.
+- Use the most specific ABI subclass, and nest places with [located in](/bfo/located-in).
+- Keep latitude and longitude on a geospatial position (ABI's position module), not on the region.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Three nested places.
+ex:europe a abi:Continent ; rdfs:label "Europe" .
+ex:france a abi:Country ;
+    rdfs:label "France" ;
+    obo:BFO_0000171 ex:europe .           # located in
+ex:ileDeFrance a abi:FirstOrderAdministrativeRegion ;
+    rdfs:label "Île-de-France" ;
+    obo:BFO_0000171 ex:france .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Every place inside France, at any depth
+SELECT ?place ?label WHERE {
+  ?france a abi:Country ; rdfs:label "France" .
+  ?place obo:BFO_0000171+ ?france ;
+         rdfs:label ?label .
+}
+```
