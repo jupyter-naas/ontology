@@ -39,6 +39,7 @@ from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import enrich  # noqa: E402  (Used in ABI, overrides, robots, #15)
+import iri_map  # noqa: E402
 import jsonld  # noqa: E402  (JSON-LD, #11)
 import llms  # noqa: E402
 import meta  # noqa: E402
@@ -715,7 +716,8 @@ def render_page(site: Site, term: Term, data: dict[str, Any], position: int, pag
         "",
     ]
     # Page body: the term page template (#8), see generator/templates/.
-    return "\n".join(front + term_page.render_body(data))
+    # <link rel="alternate"> to the module's RDF files (#14), see generator/iri_map.py.
+    return "\n".join(front + term_page.render_body(data) + iri_map.head_lines(term.module))
 
 
 def landing_page(onto: OntologyConfig, count_classes: int, count_props: int) -> str:
@@ -868,6 +870,7 @@ def main() -> None:
     stats = generate(site, args.out_docs, args.out_data)
     redirects.finish(site, args.out_docs)  # slug lock + legacy redirects (#6)
     llms.finish(args.out_data, lock, [o.key for o in site.config.ontologies])  # llms.txt + .md pages (#12)
+    iri_map.finish(site, args.out_docs, select_files(site.checkout, site.config), module_key)  # IRI map + RDF files (#14)
     for key, counts in stats.items():
         print(f"generated {key}: {counts['class']} classes, {counts['property']} properties", file=sys.stderr)
 

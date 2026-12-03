@@ -1,12 +1,14 @@
-// Legacy redirects for /abi/{Continuant,Occurrent}/... (ADR 0001, D6).
-// site/static/_routes.json only routes those prefixes here; every other /abi/
-// URL is a static page and never invokes this Function.
+// /abi/* (ADR 0001 D6, D7): dereferenceable IRIs of the http://ontology.naas.ai/abi/
+// namespace, legacy /abi/{Continuant,Occurrent}/... redirects, and the /abi/{slug}
+// doc pages, which share the prefix.
 //
-// Minimal placeholder shipped by #6 so that legacy /abi/{Continuant,Occurrent}/...
-// URLs redirect. #14 owns this file and replaces it with IRI dereferencing (ADR
-// 0001 D7), keeping the legacy lookup for those prefixes.
+// Lookup order: the exact, case-sensitive IRI path in iri-map.json (303 to the
+// page or the RDF file, functions/_lib/iri.js); then legacy-redirects.json
+// (301, functions/_lib/legacy.js; also serves renamed /abi/{slug} pages); then
+// context.next(), the static page or the 404 page.
 
 import map from "../../site/static/legacy-redirects.json";
-import {handleLegacy} from "../_lib/legacy.js";
+import {handleIri} from "../_lib/iri.js";
+import {legacyRedirect} from "../_lib/legacy.js";
 
-export const onRequest = (context) => handleLegacy(context, map);
+export const onRequest = (context) => handleIri(context, ({request}) => legacyRedirect(request, map));
