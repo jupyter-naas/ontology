@@ -39,8 +39,5 @@ exclude = [
   '^https?://ontology\.naas\.ai/',   # the site itself: checked as internal files
   '^https?://www\.linkedin\.com',    # blocks bots (999)
   '^https?://(www\.)?(twitter|x)\.com',
-  # TODO(#14): class pages link to /ontologies/<module>.ttl, which #14
-  # publishes. Remove this line once #14 is merged.
-  '^file://.*/build/ontologies/',
 ]
 exclude_path = ["build/404.html"]
