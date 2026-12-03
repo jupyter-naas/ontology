@@ -38,6 +38,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import llms  # noqa: E402
 import meta  # noqa: E402
 import redirects  # noqa: E402
 from slugs import SlugTerm, assign_slugs, local_name, pick_label, read_lock  # noqa: E402
@@ -937,6 +938,7 @@ def main() -> None:
     site.load()
     stats = generate(site, args.out_docs, args.out_data)
     redirects.finish(site, args.out_docs)  # slug lock + legacy redirects (#6)
+    llms.finish(args.out_data, lock, [o.key for o in site.config.ontologies])  # llms.txt + .md pages (#12)
     for key, counts in stats.items():
         print(f"generated {key}: {counts['class']} classes, {counts['property']} properties", file=sys.stderr)
 
