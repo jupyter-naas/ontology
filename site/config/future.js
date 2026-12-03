@@ -26,8 +26,10 @@ const future = {
   v4: {removeLegacyPostBuildHeadAttribute: true},
 };
 
-// Drops, from the docs data every page downloads (version props, global data
-// in main.js), the ~3,600 generated term pages that no sidebar shows.
-const plugins = [require.resolve("../plugins/trim-docs-props")];
+// trim-docs-props drops, from the docs data every page downloads (version
+// props, global data in main.js), the ~3,600 generated term pages that no
+// sidebar shows. large-route-table defers the per-route work Docusaurus does
+// on every page load (route components, link prefetching) for those routes.
+const plugins = [require.resolve("../plugins/trim-docs-props"), require.resolve("../plugins/large-route-table")];
 
 module.exports = {future, plugins};

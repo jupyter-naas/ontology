@@ -58,16 +58,13 @@ const naasCodeTheme = (backgroundColor) => ({
 const prism = {
   theme: naasCodeTheme("#18181b"), // light theme --code-bg
   darkTheme: naasCodeTheme("#0f0f12"), // dark theme --code-bg
+  // Only languages the docs use that prism-react-renderer doesn't bundle
+  // (it already has JSON, Python, YAML, JSX...). Each extra grammar is loaded
+  // and registered in main.js on every page load (issue #17): bash,
+  // PowerShell, Java and C# were never used.
   additionalLanguages: [
     "turtle", // RDF Turtle format for ontologies
     "sparql", // SPARQL query language
-    "bash", // Shell scripts
-    "powershell", // PowerShell for Windows users
-    "python", // Python for ontology processing
-    "java", // Java for ontology tools
-    "csharp", // C# for .NET ontology applications
-    "yaml", // YAML for configuration files
-    "json", // JSON for data
   ],
   magicComments: [
     {
