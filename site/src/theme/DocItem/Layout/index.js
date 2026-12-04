@@ -64,8 +64,11 @@ export default function DocItemLayout({children}) {
       </div>
       {docTOC.desktop && (
         <div className="col col--3">
-          {docTOC.desktop}
-          <ReportIssue title={metadata.title} className={styles.tocReportIssue} />
+          {/* One sticky block: the link stays under the TOC while scrolling. */}
+          <div className={styles.tocColumn}>
+            {docTOC.desktop}
+            <ReportIssue title={metadata.title} className={styles.tocReportIssue} />
+          </div>
         </div>
       )}
     </div>

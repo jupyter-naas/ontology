@@ -141,6 +141,8 @@ export default function OntologyGraph({data, nodes, edges, groups, direction, la
     setFitted(Math.max(MIN_HEIGHT, Math.min(h, Math.round(window.innerHeight * 0.85), MAX_HEIGHT)));
   }, []);
   const canvasHeight = height ?? (ready && fitted ? fitted : estimated);
+  // layout="fixed": the panel of the clicked node goes under the frame.
+  const [panelSlot, setPanelSlot] = useState(null);
 
   return (
     <figure className={clsx(styles.figure, className)} aria-label={title}>
@@ -155,12 +157,19 @@ export default function OntologyGraph({data, nodes, edges, groups, direction, la
           <BrowserOnly>
             {() => (
               <Suspense fallback={null}>
-                <FlowCanvas graph={graph} title={title} onReady={onReady} onHeight={onHeight} />
+                <FlowCanvas
+                  graph={graph}
+                  title={title}
+                  onReady={onReady}
+                  onHeight={onHeight}
+                  panelSlot={panelSlot}
+                />
               </Suspense>
             )}
           </BrowserOnly>
         )}
       </div>
+      {graph.fixed && <div ref={setPanelSlot} />}
     </figure>
   );
 }

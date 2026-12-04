@@ -429,19 +429,17 @@ pre code {
   border-color: var(--ifm-color-primary);
 }
 
-/* Navbar follows the theme, like docs.naas.ai's `.glass-nav`
-   (translucent background + blur, from naas_docs/src/index.css). */
+/* Navbar follows the theme and is opaque, like docs.naas.ai: the page never
+   shows through it while scrolling. */
 .navbar {
-  background-color: hsl(240 4% 11% / 0.7);
+  background-color: hsl(var(--background));
   border-bottom: 1px solid hsl(0 0% 100% / 0.06);
   box-shadow: 0 4px 24px hsl(240 4% 5% / 0.2),
     0 1px 0 hsl(0 0% 100% / 0.03) inset;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
 [data-theme="light"] .navbar {
-  background-color: hsl(var(--background) / 0.86);
+  background-color: hsl(var(--background));
   border-bottom-color: hsl(var(--border));
   box-shadow: 0 4px 24px hsl(240 10% 4% / 0.06);
 }
@@ -496,4 +494,45 @@ pre code {
 .DocSearch-Hit mark {
   background: hsl(var(--primary) / 0.2) !important;
   color: inherit !important;
+}
+
+/* "Work in Progress" banner, sticky under the navbar (src/theme/Navbar).
+   --site-banner-height is its height, measured once the page runs (0 once
+   closed); the values below only cover the first paint. Everything that
+   sticks under the navbar moves down by it. */
+:root {
+  --site-banner-height: 0px;
+}
+
+@media (min-width: 997px) {
+  :root {
+    --site-banner-height: 30px;
+  }
+}
+
+html[data-announcement-bar-initially-dismissed="true"] {
+  --site-banner-height: 0px;
+}
+
+.site-banner {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  z-index: calc(var(--ifm-z-index-fixed) - 1);
+}
+
+html .anchor[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + var(--site-banner-height) + 0.5rem);
+}
+
+@media (min-width: 997px) {
+  /* The doc sidebar starts under the navbar and the banner, and no longer
+     needs Docusaurus' bottom margin for a banner that scrolls away. */
+  html .theme-doc-sidebar-container {
+    margin-top: calc(-1 * (var(--ifm-navbar-height) + var(--site-banner-height)));
+  }
+
+  html .theme-doc-sidebar-container .menu {
+    margin-top: var(--site-banner-height);
+    margin-bottom: 0;
+  }
 }

@@ -76,7 +76,37 @@ import hierarchy from '@site/src/data/ontology/_graph/cco/information-content-en
 | `title` | string | Accessible name of the figure, shown above the static list. |
 | `height` | number | Fixed frame height in px (default: computed). |
 
+| `layout` | `"fixed"` | Positions given by the author instead of dagre (see below). |
+
 `Node`: `{id, label, ontology?, url?, description?, details?, group?, role?, badge?, tone?}`
+
+### `layout="fixed"`
+
+For diagrams whose arrangement carries meaning (the seven buckets on the
+home page and `/abi`). No dagre, no zoom controls or minimap:
+
+- groups: `{id, label, tone?, x, y, width, height}`, drawn as zones, tinted
+  with `tone`;
+- nodes: `x`, `y` (top-left corner, absolute) and an optional `width`
+  (default 200; the height follows the text);
+- edges: `{source, target, label?, from?, to?, offset?, loopY?, turnY?, labelAt?}`. `from` /
+  `to` are the sides the edge leaves and enters (`top`, `bottom`, `left`,
+  `right`; default bottom to top), optionally with a position along the side
+  (`bottom@0.8`: at 80% of the width; default the middle). Give edges distinct
+  ports so they don't share segments. `offset` is how far the edge goes before
+  turning, `loopY` the absolute height of a loop between two `bottom` ends
+  (it stays put when a card grows), `turnY` the height of the horizontal run
+  of a bottom-to-top edge (to stack the edges leaving one side), `labelAt`
+  `[x, y]` the label's center.
+
+Nodes are focusable: hovering one lights it, its neighbours and their edges
+and fades the rest; a click zooms onto that neighbourhood and opens a panel
+under the diagram with the node's zone, `details`, `description`, its
+relations and a link to `url` (× or a click on the background closes it).
+Nodes link through the panel, not directly.
+
+Tones of the seven buckets, for groups and nodes (colors of the Nexus ontology
+view): `who`, `what`, `when`, `where`, `howitis`, `why`, `howweknow`.
 
 - `ontology`: `bfo`, `cco`, `abi` or `applications`: tone and badge.
   `badge: false` keeps the tone without the badge (for nodes that are not

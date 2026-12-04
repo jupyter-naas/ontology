@@ -201,6 +201,64 @@
   --tone: hsl(var(--muted-foreground));
 }
 
+/* The seven buckets (tone: who, what, when, where, howitis, why, howweknow),
+   colors of the Nexus ontology view; one shade darker on the light theme. */
+.tone-who {
+  --tone: #2563eb;
+}
+
+.tone-what {
+  --tone: #16a34a;
+}
+
+.tone-when {
+  --tone: #9333ea;
+}
+
+.tone-where {
+  --tone: #ea580c;
+}
+
+.tone-howitis {
+  --tone: #db2777;
+}
+
+.tone-why {
+  --tone: #ca8a04;
+}
+
+.tone-howweknow {
+  --tone: #0891b2;
+}
+
+:global(html[data-theme='dark']) .tone-who {
+  --tone: #3b82f6;
+}
+
+:global(html[data-theme='dark']) .tone-what {
+  --tone: #22c55e;
+}
+
+:global(html[data-theme='dark']) .tone-when {
+  --tone: #a855f7;
+}
+
+:global(html[data-theme='dark']) .tone-where {
+  --tone: #f97316;
+}
+
+:global(html[data-theme='dark']) .tone-howitis {
+  --tone: #ec4899;
+}
+
+:global(html[data-theme='dark']) .tone-why {
+  --tone: #eab308;
+}
+
+:global(html[data-theme='dark']) .tone-howweknow {
+  --tone: #06b6d4;
+}
+
 .focus {
   border: 2px solid var(--tone);
   background: color-mix(in srgb, var(--tone) 12%, hsl(var(--background)));
@@ -269,6 +327,16 @@
   background: color-mix(in srgb, hsl(var(--muted)) 55%, transparent);
 }
 
+/* Group with a tone (layout="fixed"): tinted zone, label in the tone. */
+.toned {
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+
+.toned .clusterLabel {
+  color: color-mix(in srgb, var(--tone) 75%, hsl(var(--foreground)));
+}
+
 .clusterLabel {
   position: absolute;
   top: 4px;
@@ -333,3 +401,184 @@
   background: hsl(var(--card));
   pointer-events: none;
 }
+
+/* layout="fixed": hover lights a node's neighbourhood, a click focuses it
+   (FlowCanvas). Everything else fades. ----------------------------------- */
+
+.focusable {
+  cursor: pointer;
+}
+
+.focusable:hover {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 8%, hsl(var(--background)));
+}
+
+.node,
+.cluster {
+  transition: opacity 0.2s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.node[data-dimmed],
+.cluster[data-dimmed] {
+  opacity: 0.28;
+}
+
+.node[data-selected] {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, hsl(var(--background)));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
+.canvas :global(.react-flow__edge-path) {
+  transition: opacity 0.2s, stroke 0.2s;
+}
+
+.canvas :global(.react-flow__edge.dimmed) {
+  opacity: 0.15;
+}
+
+.canvas :global(.react-flow__edge.lit .react-flow__edge-path) {
+  stroke: hsl(var(--foreground));
+  stroke-width: 1.75;
+}
+
+.edgeLabel {
+  transition: opacity 0.2s;
+}
+
+.edgeLabel-dimmed {
+  opacity: 0.2;
+}
+
+.edgeLabel-lit {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+/* Panel of the focused node, under the frame: description on the left,
+   relations on the right (one column on small screens). */
+.panel {
+  /* --tone comes from the node's tone class (FocusPanel). */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 28px;
+  margin-top: -1px;
+  padding: 12px 44px 14px 16px;
+  border: 1px solid hsl(var(--border));
+  border-top: 3px solid var(--tone);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  line-height: 1.5;
+  animation: panelIn 0.2s ease-out;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.panelMain,
+.panelRelations {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.panelClose {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.panelClose:hover {
+  color: hsl(var(--foreground));
+}
+
+.panelChip {
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  color: color-mix(in srgb, var(--tone) 75%, hsl(var(--foreground)));
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.panelTitle {
+  margin-top: 4px;
+  padding-right: 20px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.panelId {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 11.5px;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Over the docs' .markdown p / li sizes and colors. */
+.panel .panelText,
+.panel .panelList li {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.panel .panelText {
+  margin: 4px 0 2px;
+}
+
+.panelHeading {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: hsl(var(--muted-foreground));
+}
+
+.panel .panelList {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.panel .panelList li,
+.panel .panelList li + li {
+  margin: 1px 0;
+}
+
+.panelLink {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
