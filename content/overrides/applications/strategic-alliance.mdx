@@ -1,0 +1,55 @@
+---
+iri: http://ontology.naas.ai/abi/StrategicAlliance
+---
+
+A Strategic Alliance, in the ABI organizations module, is the agreement document of an alliance between organizations that stay independent: an MOU, a collaboration agreement, licensing terms. It is information, a [descriptive information content entity](/cco/descriptive-information-content-entity), not the alliance as something that happens. The alliance itself is a [planned act](/cco/planned-act), such as an [act of partnership](/applications/act-of-partnership), whose participants are the organizations ([has alliance participant](/applications/has-alliance-participant)) and which realizes the [organizational agreement role](/applications/organizational-agreement-role) each party bears. The act points to its document with [has alliance agreement](/applications/has-alliance-agreement), and the document back with [is alliance agreement of](/applications/is-alliance-agreement-of). The subclasses name the kind of agreement: [partnership](/applications/partnership), [joint venture](/applications/joint-venture), [marketing alliance](/applications/marketing-alliance), [research collaboration](/applications/research-collaboration), [technology licensing](/applications/technology-licensing) and [distribution agreement](/applications/distribution-agreement).
+
+### When to use it
+
+- For the document that records an alliance, typed with the most specific subclass you know.
+- Put the parties, the period and the place on the act, not on the document: only the act has participants.
+- ABI's triple store runs no reasoner, so a query for `abi:StrategicAlliance` alone does not return documents typed with a subclass. List the subclasses, as the organizations module's `find_alliance_agreements` query does.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# The act of partnership and the agreement that records it.
+ex:acmeGlobexPartnership a abi:ActOfPartnership ;
+    rdfs:label "Acme Consulting and Globex partnership" ;
+    abi:hasAllianceParticipant ex:acme , ex:globex ;
+    abi:hasAllianceAgreement ex:acmeGlobexAgreement .
+
+ex:acmeGlobexAgreement a abi:Partnership ;
+    rdfs:label "Acme / Globex partnership agreement" ;
+    abi:isAllianceAgreementOf ex:acmeGlobexPartnership .
+
+ex:acme a abi:Organization ; rdfs:label "Acme Consulting" .
+ex:globex a abi:Organization ; rdfs:label "Globex" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Alliance agreements with their type and the organizations of the act
+SELECT ?agreementLabel ?typeLabel ?partyLabel WHERE {
+  ?agreement a ?type .
+  FILTER(?type IN (abi:StrategicAlliance, abi:Partnership, abi:JointVenture,
+                   abi:MarketingAlliance, abi:ResearchCollaboration,
+                   abi:TechnologyLicensing, abi:DistributionAgreement))
+  OPTIONAL { ?type rdfs:label ?typeLabel }
+  OPTIONAL { ?agreement rdfs:label ?agreementLabel }
+  OPTIONAL {
+    ?agreement abi:isAllianceAgreementOf ?act .
+    ?act abi:hasAllianceParticipant ?party .
+    ?party rdfs:label ?partyLabel .
+  }
+}
+ORDER BY ?typeLabel ?agreementLabel
+```

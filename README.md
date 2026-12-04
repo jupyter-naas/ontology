@@ -14,6 +14,7 @@ BFO-based semantic framework incorporating Common Core Ontologies, extended thro
 - [Quick Start](#quick-start)
 - [Project Structure](#project-structure)
 - [Available Scripts](#available-scripts)
+- [Deployment](#deployment)
 - [Contributing](#contributing)
 - [Support](#support)
 
@@ -46,7 +47,7 @@ The Naas Ontology follows a principled 4-level hierarchy:
 
 ### Prerequisites
 
-- **Node.js** >= 20.0
+- **Node.js** >= 20.0 (`.nvmrc` pins 20; run `nvm use`)
 - **npm** or **yarn**
 - **Docker** (optional, for containerized development across multiple codebases)
 
@@ -149,7 +150,35 @@ ontology/
 | `npm run serve` | Serve production build locally |
 | `npm run clear` | Clear Docusaurus cache |
 | `npm run swizzle` | Customize Docusaurus components |
-| `npm run deploy` | Deploy to GitHub Pages |
+
+## Deployment
+
+The site is hosted on **Cloudflare Pages** (it is *not* deployed to GitHub Pages; `npm run deploy` is unused).
+
+| Setting | Value |
+|---------|-------|
+| Platform | Cloudflare Pages project connected to `jupyter-naas/ontology` |
+| Production URL | [ontology.naas.ai](https://ontology.naas.ai) |
+| Root directory | repository root |
+| Build command | `npm run build` |
+| Output directory | `build` |
+| Node version | 20 (see `.nvmrc`) |
+
+The root `npm run build` script installs the site dependencies (`cd site && npm ci`), runs `docusaurus build`, then copies `site/build` to `./build`, which Cloudflare Pages publishes.
+
+### Environment variables
+
+| Variable | Used by | Notes |
+|----------|---------|-------|
+| `ALGOLIA_ADMIN_API_KEY` | `site/plugins/algolia-index` | Admin key used after the build to push the docs to the `ontology.naas.ai` Algolia index. Set it as a secret in Cloudflare Pages for production only. When it is missing, indexing is skipped and the build still succeeds. Never commit it. |
+
+### Preview deployments
+
+Cloudflare Pages builds every pushed branch and publishes a preview deployment with its own URL, so each pull request can be checked before merge. Production is deployed from `main`.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs `npm ci` and `npm run build` from the repo root (the same command as Cloudflare Pages) on every pull request to `main` or `epic/**`. It needs no secrets.
 
 ## Documentation Structure
 

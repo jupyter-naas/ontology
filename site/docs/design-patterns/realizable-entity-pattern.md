@@ -3,39 +3,28 @@ title: Realizable Entity Pattern
 sidebar_label: Realizable Entity Pattern
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Realizable Entity Pattern
 
 The **Realizable Entity Pattern** is a fundamental modeling pattern for capabilities, roles, and functions that can be realized through processes.
 
 ## Pattern Structure
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Bearer"
-        A[Material Entity<br/>AI Agent, System]
-    end
-    
-    subgraph "Realizable Entity"
-        B[Capability/Role/Function<br/>Cognitive Capability]
-    end
-    
-    subgraph "Realization"
-        C[Process<br/>AI Processing, Analysis]
-    end
-    
-    A -->|has/bears| B
-    B -->|realized in| C
-    A -->|participates in| C
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A userExp
-    class B platform
-    class C aiEngine
-```
+<OntologyGraph
+  title="Realizable Entity pattern: bearer, realizable entity and realization"
+  groups={[
+    {id: 'bearer', label: 'Bearer'},
+    {id: 're', label: 'Realizable Entity'},
+    {id: 'real', label: 'Realization'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'bearer', ontology: 'bfo', url: '/bfo/material-entity', label: 'Material Entity', details: ['AI Agent, System']},
+    {id: 'B', group: 're', ontology: 'bfo', url: '/bfo/realizable-entity', label: 'Capability/Role/Function', details: ['Cognitive Capability']},
+    {id: 'C', group: 'real', ontology: 'bfo', url: '/bfo/process', label: 'Process', details: ['AI Processing, Analysis']},
+  ]}
+  edges={['A -> B: has/bears', 'B -> C: realized in', 'A -> C: participates in']}
+/>
 
 ## Usage Guidelines
 
@@ -91,3 +80,9 @@ abi:bias_analysis_process a abi:TruthSeekingAnalysis ;
 3. **Systematic Classification** - Use consistent subclassing under BFO realizable entity types
 4. **Context Specification** - Include conditions under which realization occurs
 5. **Performance Measurement** - Associate qualities that measure realization effectiveness
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

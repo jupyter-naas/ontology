@@ -4,6 +4,8 @@ sidebar_label: Mid-Level
 sidebar_position: 3
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Mid-Level
 
 The **Common Core Ontologies (CCO)** extend BFO with mid-level concepts that are common across many domains. The Naas Ontology incorporates CCO and extends it with AI-specific concepts.
@@ -12,37 +14,23 @@ The **Common Core Ontologies (CCO)** extend BFO with mid-level concepts that are
 
 CCO provides a systematic extension of BFO with practical, reusable concepts:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "Foundation"
-        BFO[BFO Foundation]
-    end
-    
-    subgraph "Common Core Ontologies"
-        CCO[CCO Framework]
-        Agent[Agent Ontology<br/>cco:Agent<br/>cco:Organization]
-        Event[Event Ontology<br/>cco:Act<br/>cco:Process]
-        Quality[Quality Ontology<br/>cco:Quality<br/>cco:Measurement]
-        Artifact[Artifact Ontology<br/>cco:Artifact<br/>cco:System]
-        Info[Information Ontology<br/>cco:InformationEntity<br/>cco:Document]
-    end
-    
-    BFO --> CCO
-    CCO --> Agent
-    CCO --> Event
-    CCO --> Quality
-    CCO --> Artifact
-    CCO --> Info
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class BFO userExp
-    class CCO,Agent,Event platform
-    class Quality,Artifact,Info aiEngine
-```
+<OntologyGraph
+  title="CCO modules on top of BFO"
+  groups={[
+    {id: 'f', label: 'Foundation'},
+    {id: 'cco', label: 'Common Core Ontologies'},
+  ]}
+  nodes={[
+    {id: 'BFO', group: 'f', ontology: 'bfo', url: '/bfo', label: 'BFO Foundation'},
+    {id: 'CCO', group: 'cco', ontology: 'cco', url: '/cco', label: 'CCO Framework'},
+    {id: 'Agent', group: 'cco', ontology: 'cco', label: 'Agent Ontology', details: ['cco:Agent', 'cco:Organization']},
+    {id: 'Event', group: 'cco', ontology: 'cco', label: 'Event Ontology', details: ['cco:Act', 'cco:Process']},
+    {id: 'Quality', group: 'cco', ontology: 'cco', label: 'Quality Ontology', details: ['cco:Quality', 'cco:Measurement']},
+    {id: 'Artifact', group: 'cco', ontology: 'cco', label: 'Artifact Ontology', details: ['cco:Artifact', 'cco:System']},
+    {id: 'Info', group: 'cco', ontology: 'cco', label: 'Information Ontology', details: ['cco:InformationEntity', 'cco:Document']},
+  ]}
+  edges={['BFO -> CCO', 'CCO -> Agent', 'CCO -> Event', 'CCO -> Quality', 'CCO -> Artifact', 'CCO -> Info']}
+/>
 
 ## Agent Ontology Extension
 
@@ -107,42 +95,25 @@ abi:FoundryOrganization a owl:Class ;
 
 CCO's process concepts are extended for AI-specific processes:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "BFO Foundation"
-        A[BFO Process]
-    end
-    
-    subgraph "CCO Extensions"
-        B[CCO Act]
-        C[CCO Planned Act]
-    end
-    
-    subgraph "ABI Implementations"
-        D[ABI AI Processing Act]
-        D1[Agent Routing Process]
-        D2[Knowledge Graph Construction]
-        D3[Entity Extraction Process]
-        D4[SPARQL Generation Process]
-    end
-    
-    A --> B
-    B --> C
-    C --> D
-    D --> D1
-    D --> D2
-    D --> D3
-    D --> D4
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A userExp
-    class B,C platform
-    class D,D1,D2,D3,D4 aiEngine
-```
+<OntologyGraph
+  title="From BFO Process to ABI AI processing acts"
+  groups={[
+    {id: 'bfo', label: 'BFO Foundation'},
+    {id: 'cco', label: 'CCO Extensions'},
+    {id: 'abi', label: 'ABI Implementations'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'bfo', ontology: 'bfo', url: '/bfo/process', label: 'Process'},
+    {id: 'B', group: 'cco', ontology: 'cco', url: '/cco/act', label: 'Act'},
+    {id: 'C', group: 'cco', ontology: 'cco', url: '/cco/planned-act', label: 'Planned Act'},
+    {id: 'D', group: 'abi', ontology: 'abi', label: 'AI Processing Act'},
+    {id: 'D1', group: 'abi', ontology: 'abi', label: 'Agent Routing Process'},
+    {id: 'D2', group: 'abi', ontology: 'abi', label: 'Knowledge Graph Construction'},
+    {id: 'D3', group: 'abi', ontology: 'abi', label: 'Entity Extraction Process'},
+    {id: 'D4', group: 'abi', ontology: 'abi', label: 'SPARQL Generation Process'},
+  ]}
+  edges={['A -> B', 'B -> C', 'C -> D', 'D -> D1', 'D -> D2', 'D -> D3', 'D -> D4']}
+/>
 
 ```turtle
 # CCO Act foundation
@@ -234,36 +205,23 @@ abi:PromptTemplate a owl:Class ;
 
 CCO's artifact concepts are extended for AI systems and infrastructure:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "CCO Foundation"
-        A[CCO Artifact]
-        B[CCO System]
-    end
-    
-    subgraph "ABI AI Systems"
-        C[ABI AI System]
-        C1[AI Model Instance]
-        C2[Load Balancer]
-        C3[API Endpoint]
-        C4[Knowledge Graph Store]
-    end
-    
-    A --> B
-    B --> C
-    C --> C1
-    C --> C2
-    C --> C3
-    C --> C4
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A,B platform
-    class C,C1,C2,C3,C4 aiEngine
-```
+<OntologyGraph
+  title="From CCO Artifact to ABI AI systems"
+  groups={[
+    {id: 'cco', label: 'CCO Foundation'},
+    {id: 'abi', label: 'ABI AI Systems'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'cco', ontology: 'cco', label: 'Artifact'},
+    {id: 'B', group: 'cco', ontology: 'cco', label: 'System'},
+    {id: 'C', group: 'abi', ontology: 'abi', label: 'AI System'},
+    {id: 'C1', group: 'abi', ontology: 'abi', label: 'AI Model Instance'},
+    {id: 'C2', group: 'abi', ontology: 'abi', label: 'Load Balancer'},
+    {id: 'C3', group: 'abi', ontology: 'abi', label: 'API Endpoint'},
+    {id: 'C4', group: 'abi', ontology: 'abi', label: 'Knowledge Graph Store'},
+  ]}
+  edges={['A -> B', 'B -> C', 'C -> C1', 'C -> C2', 'C -> C3', 'C -> C4']}
+/>
 
 ```turtle
 # CCO System foundation
@@ -348,3 +306,9 @@ The CCO extensions provide the mid-level foundation for:
 ---
 
 *CCO extensions bridge the gap between BFO's abstract categories and domain-specific concepts, providing reusable mid-level ontological structures for AI systems.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

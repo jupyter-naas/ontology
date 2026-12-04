@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "description": "Pages Functions run only on these paths (ADR 0001 D6/D7). Legacy term URLs: /{bfo,cco}/{Continuant,Occurrent}, plus lowercase variants (bare /bfo/continuant and /bfo/occurrent are static pages). IRI namespaces (#14): /abi/*, /nexus/*, /x/*; the /abi Function also serves the legacy /abi/{Continuant,Occurrent} URLs. Case-sensitive. generator/iri_map.py fails the build if an IRI path is not routed here.",
+  "include": [
+    "/abi/*",
+    "/nexus/*",
+    "/x/*",
+    "/bfo/Continuant",
+    "/bfo/Continuant/*",
+    "/bfo/Occurrent",
+    "/bfo/Occurrent/*",
+    "/cco/Continuant",
+    "/cco/Continuant/*",
+    "/cco/Occurrent",
+    "/cco/Occurrent/*",
+    "/bfo/continuant/*",
+    "/bfo/occurrent/*",
+    "/cco/continuant",
+    "/cco/continuant/*",
+    "/cco/occurrent",
+    "/cco/occurrent/*"
+  ],
+  "exclude": []
+}

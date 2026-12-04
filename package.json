@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "description": "Naas Ontology",
   "scripts": {
-    "build": "cd site && npm ci && npm run build && cd .. && cp -r site/build ./build",
-    "start": "cd site && npm start",
+    "build": "npm run test:generator && npm run generate && cd site && npm ci && NODE_OPTIONS=--max-old-space-size=4096 npm run build && cd .. && rm -rf build && cp -r site/build ./build",
+    "generate": "bash scripts/generate.sh",
+    "test:generator": "python3 -m unittest discover -s generator/tests",
+    "check:redirects": "node scripts/check-redirects.mjs",
+    "test:functions": "node --test generator/tests/iri.test.mjs",
+    "start": "npm run generate && cd site && npm start",
     "serve": "cd site && npm run serve"
   },
   "repository": {
@@ -23,6 +27,6 @@
   "author": "Naas",
   "license": "MIT",
   "engines": {
-    "node": ">=18.0"
+    "node": ">=20.0"
   }
 }

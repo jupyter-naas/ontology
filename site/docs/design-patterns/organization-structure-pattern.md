@@ -3,6 +3,8 @@ title: Organization Structure Pattern
 sidebar_label: Organization Structure Pattern
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Organization Structure Pattern
 
 **Pattern Type:** CCO Organizational Pattern  
@@ -23,42 +25,31 @@ Use the CCO Organization Structure pattern where:
 
 ## Pattern Structure
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    Org[Organization<br/>cco:Organization]
-    Agent1[Agent 1<br/>cco:Agent]
-    Agent2[Agent 2<br/>cco:Agent]
-    Role1[Organizational Role<br/>cco:Role]
-    Role2[Organizational Role<br/>cco:Role]
-    CollectiveAct[Collective Act<br/>cco:Act]
-    
-    Org -->|has_member| Agent1
-    Org -->|has_member| Agent2
-    Agent1 -->|bears| Role1
-    Agent2 -->|bears| Role2
-    Org -->|performs| CollectiveAct
-    CollectiveAct -->|has_participant| Agent1
-    CollectiveAct -->|has_participant| Agent2
-    
-    classDef org fill:#e8f5e8,stroke:#4caf50,stroke-width:3px
-    classDef agent fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
-    classDef role fill:#fff3e0,stroke:#ff9800,stroke-width:2px
-    classDef act fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
-    
-    class Org org
-    class Agent1,Agent2 agent
-    class Role1,Role2 role
-    class CollectiveAct act
-```
+<OntologyGraph
+  title="Organization Structure pattern: members, their roles and collective acts"
+  nodes={[
+    {id: 'Org', ontology: 'cco', url: '/cco/organization', label: 'Organization', details: ['cco:Organization']},
+    {id: 'Agent1', ontology: 'cco', url: '/cco/agent', label: 'Agent 1', details: ['cco:Agent']},
+    {id: 'Agent2', ontology: 'cco', url: '/cco/agent', label: 'Agent 2', details: ['cco:Agent']},
+    {id: 'Role1', ontology: 'bfo', url: '/bfo/role', label: 'Organizational Role', details: ['bfo:Role']},
+    {id: 'Role2', ontology: 'bfo', url: '/bfo/role', label: 'Organizational Role', details: ['bfo:Role']},
+    {id: 'CollectiveAct', ontology: 'cco', url: '/cco/act', label: 'Collective Act', details: ['cco:Act']},
+  ]}
+  edges={[
+    'Org -> Agent1: has_member', 'Org -> Agent2: has_member',
+    'Agent1 -> Role1: bears', 'Agent2 -> Role2: bears',
+    'Org -> CollectiveAct: performs',
+    'CollectiveAct -> Agent1: has_participant', 'CollectiveAct -> Agent2: has_participant',
+  ]}
+/>
 
 ## Implementation
 
 ### Core Classes
-- **[Organization](/cco/Organization)** - Collective agent with shared purpose
-- **[Agent](/cco/Agent)** - Individual agents within organization
-- **[Role](/cco/Role)** - Organizational roles and responsibilities
-- **[Act](/cco/Act)** - Collective organizational actions
+- **[Organization](/cco/organization)** - Collective agent with shared purpose
+- **[Agent](/cco/agent)** - Individual agents within organization
+- **[Role](/bfo/role)** - Organizational roles and responsibilities
+- **[Act](/cco/act)** - Collective organizational actions
 
 ### Key Relations
 - `cco:has_member` - Organization has member agents
@@ -182,11 +173,17 @@ abi:VirtualAICollaborative a cco:Organization ;
 
 - [Agent-Role Pattern](/design-patterns/agent-role-pattern)
 - [Information Object Pattern](/design-patterns/information-object-pattern)
-- [Event-Process Pattern](/design-patterns/event-process-pattern)
+- Event-Process Pattern
 
 ## See Also
 
-- [Organization](/cco/Organization) - CCO Organization class
-- [Agent](/cco/Agent) - CCO Agent class
-- [Act of Association](/cco/ActOfAssociation) - Forming organizational relationships
-- [Act of Employment](/cco/ActOfEmployment) - Employment within organizations
+- [Organization](/cco/organization) - CCO Organization class
+- [Agent](/cco/agent) - CCO Agent class
+- [Act of Association](/cco/act-of-association) - Forming organizational relationships
+- [Act of Employment](/cco/act-of-employment) - Employment within organizations
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

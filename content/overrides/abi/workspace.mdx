@@ -1,0 +1,45 @@
+---
+iri: http://ontology.naas.ai/nexus/Workspace
+---
+
+A Workspace, in the Nexus platform ontology, is a configured digital environment: its settings, members, agents, apps and conversations. It is information (a [generically dependent continuant](/abi/generically-dependent-continuant)) that belongs to a Nexus organization ([is workspace of](/abi/is-workspace-of)) and is hosted on a server ([hosted on](/abi/hosted-on)). Access is modeled with roles: a person bears an owner, admin, member or viewer role in one workspace. The class also carries the workspace's identity and branding as data properties (workspace id, name, slug, colours, logo) and the agents, apps and ontologies it was seeded with.
+
+### When to use it
+
+- For a Nexus workspace and what is configured in it.
+- Use workspace roles, not properties of the person, to say who can do what in which workspace.
+- Platform actions on a workspace (create, update, delete) are processes in the Nexus ontology, not properties of the workspace.
+
+### Turtle example
+
+```turtle
+@prefix nexus: <http://ontology.naas.ai/nexus/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A workspace with its default agent and one conversation.
+ex:ontologyWs a nexus:Workspace ;
+    rdfs:label "Internal Ontology Workspace" ;
+    nexus:workspace_name "Ontology" ;
+    nexus:slug "ontology" ;
+    nexus:default_agent "Ontology Assistant" ;
+    nexus:hasConversation ex:conv1 .
+ex:conv1 a nexus:Conversation ;
+    rdfs:label "Modeling the Act of Working" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX nexus: <http://ontology.naas.ai/nexus/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Workspaces by number of conversations
+SELECT ?workspace ?name (COUNT(?conversation) AS ?conversations) WHERE {
+  ?workspace a nexus:Workspace .
+  OPTIONAL { ?workspace nexus:workspace_name ?name }
+  OPTIONAL { ?workspace nexus:hasConversation ?conversation }
+}
+GROUP BY ?workspace ?name
+ORDER BY DESC(?conversations)
+```

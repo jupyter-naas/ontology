@@ -1,0 +1,46 @@
+---
+iri: http://ontology.naas.ai/nexus/AIModel
+---
+
+An AI Model, in the Nexus platform ontology, is a language model that a Nexus [Agent](/abi/agent) uses, such as `gpt-4.1-mini` or `gemini-1.5-pro`. Like the agent, it is information (a [generically dependent continuant](/abi/generically-dependent-continuant)): the model as a named, versioned artifact, not the servers that run it. Each model has a [model id](/abi/model-id) and a provider organization ([has provider](/abi/has-provider)); agents point to it with [uses model](/abi/uses-model). The ABI marketplace's AI application ontologies (ChatGPT, Gemini, Mistral, Llama, Qwen, DeepSeek and others) describe the providers' model families in more detail.
+
+### When to use it
+
+- To record which model an agent is configured with, and who provides it.
+- Use the provider-specific application ontologies for model families, pricing or capabilities.
+- The model's runs are agent events ([log process](/abi/log-process)), not properties of the model.
+
+### Turtle example
+
+```turtle
+@prefix nexus: <http://ontology.naas.ai/nexus/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A model, its provider, and an agent that uses it.
+ex:mistralLarge a nexus:AIModel ;
+    rdfs:label "Mistral Large" ;
+    nexus:model_id "mistral-large-latest" ;
+    nexus:hasProvider ex:mistralAi .
+ex:mistralAi a abi:Organization ; rdfs:label "Mistral AI" .
+ex:frenchAssistant a nexus:Agent ;
+    rdfs:label "French support assistant" ;
+    nexus:usesModel ex:mistralLarge .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX nexus: <http://ontology.naas.ai/nexus/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# How many agents use each provider's models
+SELECT ?providerLabel (COUNT(DISTINCT ?agent) AS ?agents) WHERE {
+  ?agent nexus:usesModel ?model .
+  ?model nexus:hasProvider ?provider .
+  ?provider rdfs:label ?providerLabel .
+}
+GROUP BY ?providerLabel
+ORDER BY DESC(?agents)
+```

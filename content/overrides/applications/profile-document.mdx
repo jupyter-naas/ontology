@@ -1,0 +1,53 @@
+---
+iri: http://ontology.naas.ai/abi/ProfileDocument
+---
+
+A Profile Document, in the ABI people module, is the source a person's history was read from: a LinkedIn profile, a CV, a page on a company site. It is a [document content entity](/abi/document-content-entity) published at a retrievable address ([source url](/applications/source-url)) and tied to the person it describes ([is profile document of](/applications/is-profile-document-of), and [has profile document](/applications/has-profile-document) from the person). Statements extracted from it point back to it: a planned act read from it, such as an act of working, names it with [has source document](/applications/has-source-document), and a mission or certification with [is sourced from](/applications/is-sourced-from). That is how the graph records provenance for profile data.
+
+### When to use it
+
+- For every document you extract people data from, so each fact can be traced to where it was read.
+- Use one profile document per source and per section when they are fetched separately (the demo data keeps "LinkedIn education" apart from the experience section).
+- Keep the URL in `source url`; the fetch itself is an [act of profiling](/applications/act-of-profiling), linked with [is profile document for profiling](/applications/is-profile-document-for-profiling).
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://example.org/> .
+
+ex:alice a abi:Person ;
+    rdfs:label "Alice Dupont" ;
+    abi:hasProfileDocument ex:aliceProfile .
+
+ex:aliceProfile a abi:ProfileDocument ;
+    rdfs:label "LinkedIn profile - Alice Dupont" ;
+    abi:isProfileDocumentOf ex:alice ;
+    abi:source_url "https://example.org/profiles/alice-dupont"^^xsd:anyURI .
+
+# A job read from that profile keeps a pointer to it.
+ex:aliceAtAcme a abi:ActOfWorking ;
+    rdfs:label "Data & AI Engineer @ Acme Consulting" ;
+    abi:hasSourceDocument ex:aliceProfile .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# For each profile document: whose it is, where it lives,
+# and how many acts were extracted from it.
+SELECT ?personLabel ?profile ?url (COUNT(DISTINCT ?act) AS ?acts) WHERE {
+  ?profile a abi:ProfileDocument ;
+           abi:isProfileDocumentOf ?person .
+  ?person rdfs:label ?personLabel .
+  OPTIONAL { ?profile abi:source_url ?url }
+  OPTIONAL { ?act abi:hasSourceDocument ?profile }
+}
+GROUP BY ?personLabel ?profile ?url
+ORDER BY ?personLabel
+```

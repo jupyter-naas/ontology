@@ -1,0 +1,46 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000019
+---
+
+A quality is a characteristic that its bearer has all the time it has it, with nothing needing to happen: a colour, a temperature, a size, a severity level. It is the HOW IT IS bucket of ABI's [BFO 7 buckets](/ontology-essentials/top-level). `ABIOntology.ttl` mirrors it as ABI's [quality](/abi/quality) class, restricted to inhere in some [material entity](/bfo/material-entity). ABI subclasses it widely: the people module's [Skill](/applications/skill) and language capability, the WSR module's altitude, heading and earthquake magnitude qualities, and Nexus constraints such as password complexity or e-mail uniqueness.
+
+### When to use it
+
+- For a property of one thing that you might measure or compare.
+- Attach it with [inheres in](/bfo/inheres-in) (or [bearer of](/bfo/bearer-of) from the bearer side).
+- Not for something that only shows when acted on (a capability, a role): that is a [realizable entity](/bfo/realizable-entity).
+- Keep the measured value in a [Measurement Information Content Entity](/cco/measurement-information-content-entity), not on the quality itself, when you need units and provenance.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# HOW IT IS: the temperature of a server room, and a reading of it.
+ex:roomTemperature a obo:BFO_0000019 ;   # quality
+    rdfs:label "Temperature of server room B" ;
+    obo:BFO_0000197 ex:serverRoomAir .    # inheres in
+ex:serverRoomAir a obo:BFO_0000040 ;     # material entity
+    rdfs:label "Air of server room B" .
+ex:reading42 a cco:ont00001163 ;         # Measurement Information Content Entity
+    rdfs:label "22.5 degrees Celsius at 09:00" ;
+    cco:ont00001966 ex:roomTemperature .  # is a measurement of
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Qualities grouped by type, with how many bearers have one
+SELECT ?type (COUNT(DISTINCT ?bearer) AS ?bearers) WHERE {
+  ?q a ?type ; obo:BFO_0000197 ?bearer .
+  ?type rdfs:subClassOf* obo:BFO_0000019 .
+}
+GROUP BY ?type
+ORDER BY DESC(?bearers)
+```

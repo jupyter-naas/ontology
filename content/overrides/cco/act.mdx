@@ -1,0 +1,43 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000005
+---
+
+An Act is a [process](/bfo/process) in which at least one agent plays a causative role: someone *does* it. It is the CCO entry point for everything people and organizations do, and splits into [Planned Act](/cco/planned-act) (done on purpose, following a plan or directive) and Unplanned Act. abi does not use Act directly; it builds on Planned Act, which is where ABI's acts of working, studying, certification, partnership and acquisition live.
+
+### When to use it
+
+- For a process with a responsible agent, when you don't know or don't care whether it was planned.
+- Prefer [Planned Act](/cco/planned-act) for business events, which almost always are.
+- Name the agent with [has agent](/cco/has-agent); other participants with [has participant](/bfo/has-participant).
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# An act with an agent and another participant.
+ex:spill a cco:ont00000005 ;             # Act
+    rdfs:label "Coffee spilled on the server rack" ;
+    cco:ont00001833 ex:bob ;              # has agent
+    obo:BFO_0000057 ex:rack12 .           # has participant
+ex:bob a cco:ont00001262 ; rdfs:label "Bob" .
+ex:rack12 a cco:ont00000995 ; rdfs:label "Rack 12" .   # Material Artifact
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Acts of any kind, with their agent
+SELECT ?act ?type ?agent WHERE {
+  ?act a ?type ;
+       cco:ont00001833 ?agent .
+  ?type rdfs:subClassOf* cco:ont00000005 .
+}
+LIMIT 100
+```

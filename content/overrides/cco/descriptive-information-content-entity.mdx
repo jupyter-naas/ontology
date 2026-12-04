@@ -1,0 +1,42 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000853
+---
+
+A Descriptive ICE is information made of statements that describe something: a company profile, a market description, the record of an acquisition. In abi it is the most extended ICE subclass. The marketplace organizations module puts its business records under it: brand, market, distribution agreement, joint venture, marketing alliance, organization acquisition and merger. Its [is restructuring record of](/applications/is-restructuring-record-of) property links such a record to the [Planned Act](/cco/planned-act) it records.
+
+### When to use it
+
+- For content whose job is to say how something is: profiles, summaries, records, assessments.
+- Link it to its subject with [describes](/cco/describes) (inverse [described by](/cco/described-by)).
+- Use [Designative ICE](/cco/designative-information-content-entity) for names and identifiers, and [Measurement Information Content Entity](/cco/measurement-information-content-entity) (a subclass) for measured values.
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# The record of an acquisition describes the act of acquiring.
+ex:acmeBuysBeta a abi:ActOfOrganizationalAcquisition ;
+    rdfs:label "Acquisition of Beta Labs by Acme Corp" .
+ex:acquisitionRecord a abi:OrganizationAcquisition ;   # a Descriptive ICE
+    rdfs:label "Acme / Beta Labs acquisition record" ;
+    abi:isRestructuringRecordOf ex:acmeBuysBeta .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Descriptions by type, with what they describe
+SELECT ?description ?type ?subject WHERE {
+  ?description a ?type .
+  ?type rdfs:subClassOf* cco:ont00000853 .
+  OPTIONAL { ?description cco:ont00001982 ?subject }   # describes
+}
+LIMIT 100
+```

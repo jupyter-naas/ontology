@@ -1,0 +1,45 @@
+---
+iri: https://www.commoncoreontologies.org/ont00001017
+---
+
+In CCO an agent is a [material entity](/bfo/material-entity) that bears an [Agent Capability](/cco/agent-capability): something that can act, such as a person, an animal or an organization's members acting together. It is the class behind CCO's "who did it" relations: an [Act](/cco/act) [has agent](/cco/has-agent) some agent, and an agent is [agent in](/cco/agent-in) acts. Note the difference with ABI's own [Agent](/abi/agent) class from the Nexus platform: that one is a configured *software* assistant, modeled as information (a [generically dependent continuant](/bfo/generically-dependent-continuant)), not as a CCO agent.
+
+### When to use it
+
+- As the range of "who acted" in an act or process: prefer the specific class ([Person](/cco/person), [Organization](/cco/organization)) for the individual itself.
+- For affiliation between agents, use [is affiliated with](/cco/is-affiliated-with) and [has affiliate](/cco/has-affiliate).
+- Not for an AI assistant's configuration: use the Nexus [Agent](/abi/agent) class.
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# Two agents in one act: who signed, and on whose behalf.
+ex:contractSigning a cco:ont00000228 ;   # Planned Act
+    rdfs:label "Signing of the Acme services contract" ;
+    cco:ont00001833 ex:alice .            # has agent
+ex:alice a cco:ont00001262 ;             # Person (an agent)
+    rdfs:label "Alice" ;
+    cco:ont00001939 ex:acmeCorp .         # is affiliated with
+ex:acmeCorp a cco:ont00001180 ;          # Organization
+    rdfs:label "Acme Corp" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Most active agents: number of acts each one is the agent of
+SELECT ?agent ?label (COUNT(?act) AS ?acts) WHERE {
+  ?act cco:ont00001833 ?agent .
+  OPTIONAL { ?agent rdfs:label ?label }
+}
+GROUP BY ?agent ?label
+ORDER BY DESC(?acts)
+LIMIT 20
+```

@@ -4,6 +4,8 @@ sidebar_label: Domain-Level
 sidebar_position: 4
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Domain-Level
 
 Domain ontologies in the Naas framework provide specialized concepts for specific domains, building systematically on BFO and CCO foundations. Each domain ontology addresses particular aspects of AI-powered knowledge management.
@@ -12,49 +14,31 @@ Domain ontologies in the Naas framework provide specialized concepts for specifi
 
 The Naas Ontology includes several key domain ontologies:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "CCO Foundation"
-        CCO[CCO Mid-Level]
-    end
-    
-    subgraph "Domain Categories"
-        AI[AI Agent Domain]
-        ORG[Organization Domain]
-        CAP[Capability Domain]
-        PER[Person Domain]
-        OFF[Offering Domain]
-    end
-    
-    subgraph "Domain Implementations"
-        AI1[AIAgentOntology.ttl<br/>• AI Systems<br/>• Model Instances<br/>• Agent Roles<br/>• Load Balancers]
-        ORG1[OrganizationOntology.ttl<br/>• Commercial Orgs<br/>• Government Orgs<br/>• Educational Orgs<br/>• Civil Orgs]
-        CAP1[CapabilityOntology.ttl<br/>• Cognitive Capabilities<br/>• Technical Skills<br/>• Performance Metrics<br/>• Competency Models]
-        PER1[PersonOntology.ttl<br/>• Individual Persons<br/>• Roles and Positions<br/>• Skills and Expertise<br/>• Relationships]
-        OFF1[OfferingOntology.ttl<br/>• Products and Services<br/>• AI Model Offerings<br/>• API Endpoints<br/>• Service Levels]
-    end
-    
-    CCO --> AI
-    CCO --> ORG
-    CCO --> CAP
-    CCO --> PER
-    CCO --> OFF
-    
-    AI --> AI1
-    ORG --> ORG1
-    CAP --> CAP1
-    PER --> PER1
-    OFF --> OFF1
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class CCO userExp
-    class AI,ORG,CAP,PER,OFF platform
-    class AI1,ORG1,CAP1,PER1,OFF1 aiEngine
-```
+<OntologyGraph
+  title="Domain ontologies built on CCO"
+  groups={[
+    {id: 'cco', label: 'CCO Foundation'},
+    {id: 'cat', label: 'Domain Categories'},
+    {id: 'impl', label: 'Domain Implementations'},
+  ]}
+  nodes={[
+    {id: 'CCO', group: 'cco', ontology: 'cco', url: '/cco', label: 'CCO Mid-Level'},
+    {id: 'AI', group: 'cat', ontology: 'abi', label: 'AI Agent Domain'},
+    {id: 'ORG', group: 'cat', ontology: 'abi', label: 'Organization Domain'},
+    {id: 'CAP', group: 'cat', ontology: 'abi', label: 'Capability Domain'},
+    {id: 'PER', group: 'cat', ontology: 'abi', label: 'Person Domain'},
+    {id: 'OFF', group: 'cat', ontology: 'abi', label: 'Offering Domain'},
+    {id: 'AI1', group: 'impl', ontology: 'abi', badge: false, label: 'AIAgentOntology.ttl', details: ['AI Systems', 'Model Instances', 'Agent Roles', 'Load Balancers']},
+    {id: 'ORG1', group: 'impl', ontology: 'abi', badge: false, label: 'OrganizationOntology.ttl', details: ['Commercial Orgs', 'Government Orgs', 'Educational Orgs', 'Civil Orgs']},
+    {id: 'CAP1', group: 'impl', ontology: 'abi', badge: false, label: 'CapabilityOntology.ttl', details: ['Cognitive Capabilities', 'Technical Skills', 'Performance Metrics', 'Competency Models']},
+    {id: 'PER1', group: 'impl', ontology: 'abi', badge: false, label: 'PersonOntology.ttl', details: ['Individual Persons', 'Roles and Positions', 'Skills and Expertise', 'Relationships']},
+    {id: 'OFF1', group: 'impl', ontology: 'abi', badge: false, label: 'OfferingOntology.ttl', details: ['Products and Services', 'AI Model Offerings', 'API Endpoints', 'Service Levels']},
+  ]}
+  edges={[
+    'CCO -> AI', 'CCO -> ORG', 'CCO -> CAP', 'CCO -> PER', 'CCO -> OFF',
+    'AI -> AI1', 'ORG -> ORG1', 'CAP -> CAP1', 'PER -> PER1', 'OFF -> OFF1',
+  ]}
+/>
 
 ## AI Agent Domain Ontology
 
@@ -169,42 +153,25 @@ abi:operates a owl:ObjectProperty ;
 
 The **CapabilityOntology.ttl** models cognitive and technical capabilities:
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "BFO Foundation"
-        A[BFO Realizable Entity]
-    end
-    
-    subgraph "CCO Extension"
-        B[CCO Capability]
-    end
-    
-    subgraph "ABI Cognitive Capabilities"
-        C[ABI Cognitive Capability]
-        C1[Truth-Seeking Analysis]
-        C2[Ethical Reasoning]
-        C3[Multimodal Processing]
-        C4[Code Generation]
-        C5[Mathematical Reasoning]
-    end
-    
-    A --> B
-    B --> C
-    C --> C1
-    C --> C2
-    C --> C3
-    C --> C4
-    C --> C5
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    
-    class A userExp
-    class B platform
-    class C,C1,C2,C3,C4,C5 aiEngine
-```
+<OntologyGraph
+  title="From BFO Realizable Entity to ABI cognitive capabilities"
+  groups={[
+    {id: 'bfo', label: 'BFO Foundation'},
+    {id: 'cco', label: 'CCO Extension'},
+    {id: 'abi', label: 'ABI Cognitive Capabilities'},
+  ]}
+  nodes={[
+    {id: 'A', group: 'bfo', ontology: 'bfo', url: '/bfo/realizable-entity', label: 'Realizable Entity'},
+    {id: 'B', group: 'cco', ontology: 'cco', label: 'Capability'},
+    {id: 'C', group: 'abi', ontology: 'abi', label: 'Cognitive Capability'},
+    {id: 'C1', group: 'abi', ontology: 'abi', label: 'Truth-Seeking Analysis'},
+    {id: 'C2', group: 'abi', ontology: 'abi', label: 'Ethical Reasoning'},
+    {id: 'C3', group: 'abi', ontology: 'abi', label: 'Multimodal Processing'},
+    {id: 'C4', group: 'abi', ontology: 'abi', label: 'Code Generation'},
+    {id: 'C5', group: 'abi', ontology: 'abi', label: 'Mathematical Reasoning'},
+  ]}
+  edges={['A -> B', 'B -> C', 'C -> C1', 'C -> C2', 'C -> C3', 'C -> C4', 'C -> C5']}
+/>
 
 ```turtle
 # Cognitive capabilities
@@ -363,3 +330,9 @@ Domain ontologies provide the specialized foundation for:
 ---
 
 *Domain ontologies provide the specialized concepts needed for AI-powered knowledge management while maintaining systematic grounding in BFO and CCO foundations.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

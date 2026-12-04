@@ -1,0 +1,141 @@
+name: Lighthouse
+
+# Lighthouse CI and axe-core on five representative pages of a production
+# build served locally (no secrets, no Cloudflare preview needed):
+#   /                                  home (editorial, React Flow diagram)
+#   /cco/information-content-entity    generated CCO class page
+#   /bfo/process                       generated BFO class page
+#   /bfo/participates-in               generated property page
+#   /ontology-essentials/top-level     editorial page with React Flow diagrams
+# Budgets (lighthouserc.json): Performance >= 90, Accessibility >= 95,
+# Best Practices >= 95, SEO >= 95, on mobile and desktop.
+#
+# Mobile Performance is a warning, not a failure. Mobile CPU throttling is a
+# fixed 4x slowdown of the runner, and GitHub runners differ a lot in speed
+# (Lighthouse benchmarkIndex ~2,200 to ~4,000): the same commit scored 0.87
+# to 0.95 depending on the runner. The mobile >= 90 target is checked with
+# PageSpeed Insights on the Cloudflare preview instead. Every other budget,
+# and desktop Performance, still fails the job.
+#
+# The site is built once; the Lighthouse and axe jobs reuse the build artifact.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "epic/**"
+    paths-ignore:
+      - "*.md"
+      - "adr/**"
+      - "LICENSE"
+      - ".github/pull_request_template.md"
+  # Manual run: gh workflow run lighthouse.yml --ref <branch>
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build for audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      # Same commands as CI and Cloudflare Pages.
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: build
+          retention-days: 3
+          if-no-files-found: error
+
+  lighthouse:
+    name: Lighthouse (${{ matrix.form-factor }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        form-factor: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build
+
+      # lighthouserc.json starts a static server on the build (gzip + clean
+      # URLs, like Pages), runs each URL 3 times and asserts the median.
+      # Reports go to temporary public storage; the links are in the log.
+      # Mobile: same config with categories:performance downgraded to "warn"
+      # (see the header). Failed warnings are surfaced as annotations.
+      - name: Run Lighthouse CI
+        run: |
+          config=lighthouserc.json
+          preset=()
+          if [ "${{ matrix.form-factor }}" = desktop ]; then
+            preset=(--collect.settings.preset=desktop)
+          else
+            config="$RUNNER_TEMP/lighthouserc.mobile.json"
+            node -e '
+              const rc = require("./lighthouserc.json");
+              rc.ci.assert.assertions["categories:performance"][0] = "warn";
+              process.stdout.write(JSON.stringify(rc, null, 2));
+            ' > "$config"
+          fi
+          npx --yes @lhci/cli@0.16.1 autorun --config="$config" "${preset[@]}"
+          node -e '
+            const fs = require("fs");
+            const file = ".lighthouseci/assertion-results.json";
+            if (!fs.existsSync(file)) process.exit(0);
+            for (const r of JSON.parse(fs.readFileSync(file, "utf8"))) {
+              if (r.passed) continue;
+              const path = new URL(r.url).pathname;
+              console.log(`::${r.level === "error" ? "error" : "warning"}::Lighthouse ${{ matrix.form-factor }} ${r.auditProperty || r.auditId} ${r.actual} < ${r.expected} on ${path}`);
+            }
+          '
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ matrix.form-factor }}
+          path: .lighthouseci
+          # upload-artifact skips dot-directories unless told otherwise.
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: ignore
+
+  a11y:
+    name: Accessibility
+    needs: build
+    uses: ./.github/workflows/a11y.yml
+    with:
+      artifact: site-build

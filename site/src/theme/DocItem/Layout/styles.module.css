@@ -1,0 +1,38 @@
+/**
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+.docItemContainer header + *,
+.docItemContainer article > *:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 997px) {
+  .docItemCol {
+    max-width: 75% !important;
+  }
+}
+
+/* The desktop TOC and "Report an issue" stick together (the theme makes only
+   the TOC sticky). The TOC keeps its own scrollbar, shortened to leave room
+   for the link. */
+.tocColumn {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + var(--site-banner-height, 0px) + 1rem);
+}
+
+.tocColumn :global(.theme-doc-toc-desktop) {
+  position: static;
+  max-height: calc(100vh - var(--ifm-navbar-height) - var(--site-banner-height, 0px) - 4.5rem);
+}
+
+/* "Report an issue" under the desktop table of contents (docs.naas.ai). */
+.tocReportIssue {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  padding-left: var(--ifm-toc-padding-horizontal, 0.5rem);
+  font-size: 13px;
+}

@@ -4,6 +4,8 @@ sidebar_label: Top-Level
 sidebar_position: 2
 ---
 
+import OntologyGraph from '@site/src/components/OntologyGraph';
+
 # Top-Level
 
 The **Basic Formal Ontology (BFO)** provides the foundational framework for the Naas Ontology. BFO is a top-level ontology that systematically categorizes all entities that exist or can exist.
@@ -19,62 +21,37 @@ BFO divides all entities into two fundamental categories:
 - **Continuants** - entities that persist through time
 - **Occurrents** - entities that happen in time
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'primaryColor': '#f8fafc', 'primaryTextColor': '#1e293b', 'primaryBorderColor': '#e2e8f0', 'lineColor': '#64748b'}}}%%
-graph TD
-    subgraph "BFO Entity Hierarchy"
-        Entity[BFO Entity<br/>BFO_0000001]
-    end
-    
-    subgraph "Continuants (Persist through time)"
-        Continuant[Continuant<br/>BFO_0000002]
-        IC[Independent Continuant<br/>BFO_0000004]
-        ME[Material Entity<br/>BFO_0000040<br/>WHAT/WHO - Materials]
-        IE[Immaterial Entity<br/>BFO_0000141<br/>WHERE - Space/Boundaries]
-        DC[Dependent Continuant<br/>BFO_0000020]
-        GDC[Generically Dependent<br/>BFO_0000031<br/>HOW-WE-KNOW - Information]
-        SDC[Specifically Dependent<br/>BFO_0000019]
-        Quality[Quality<br/>BFO_0000019<br/>HOW-IT-IS - Qualities]
-        Realizable[Realizable Entity<br/>BFO_0000017<br/>WHY-POTENTIAL - Realizable]
-        Site[Site<br/>BFO_0000029]
-        SpatialRegion[Spatial Region<br/>BFO_0000006]
-    end
-    
-    subgraph "Occurrents (Happen in time)"
-        Occurrent[Occurrent<br/>BFO_0000003]
-        Process[Process<br/>BFO_0000015<br/>HOW-IT-HAPPENS - Process]
-        TR[Temporal Region<br/>BFO_0000008<br/>WHEN - Time]
-        STR[Spatiotemporal Region<br/>BFO_0000011]
-    end
-    
-    Entity --> Continuant
-    Entity --> Occurrent
-    
-    Continuant --> IC
-    Continuant --> DC
-    IC --> ME
-    IC --> IE
-    IE --> Site
-    IE --> SpatialRegion
-    DC --> GDC
-    DC --> SDC
-    SDC --> Quality
-    SDC --> Realizable
-    
-    Occurrent --> Process
-    Occurrent --> TR
-    Occurrent --> STR
-    
-    classDef userExp fill:#e8f5e8,stroke:#4caf50,stroke-width:2px,color:#2e7d32
-    classDef platform fill:#e3f2fd,stroke:#2196f3,stroke-width:1px,color:#1565c0
-    classDef aiEngine fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100
-    classDef dataLayer fill:#f3e5f5,stroke:#9c27b0,stroke-width:1px,color:#4a148c
-    
-    class Entity userExp
-    class Continuant,IC,DC platform
-    class Quality,Realizable,GDC aiEngine
-    class Occurrent,Process,TR,STR dataLayer
-```
+<OntologyGraph
+  title="The BFO entity hierarchy and the seven buckets"
+  groups={[
+    {id: 'c', label: 'Continuants (persist through time)'},
+    {id: 'o', label: 'Occurrents (happen in time)'},
+  ]}
+  nodes={[
+    {id: 'Entity', ontology: 'bfo', url: '/bfo/entity', label: 'Entity', details: ['BFO_0000001']},
+    {id: 'Continuant', group: 'c', ontology: 'bfo', url: '/bfo/continuant', label: 'Continuant', details: ['BFO_0000002']},
+    {id: 'IC', group: 'c', ontology: 'bfo', url: '/bfo/independent-continuant', label: 'Independent Continuant', details: ['BFO_0000004']},
+    {id: 'ME', group: 'c', ontology: 'bfo', url: '/bfo/material-entity', label: 'Material Entity', details: ['BFO_0000040', 'WHAT/WHO - Materials']},
+    {id: 'IE', group: 'c', ontology: 'bfo', url: '/bfo/immaterial-entity', label: 'Immaterial Entity', details: ['BFO_0000141', 'WHERE - Space/Boundaries']},
+    {id: 'DC', group: 'c', ontology: 'bfo', label: 'Dependent Continuant'},
+    {id: 'GDC', group: 'c', ontology: 'bfo', url: '/bfo/generically-dependent-continuant', label: 'Generically Dependent Continuant', details: ['BFO_0000031', 'HOW-WE-KNOW - Information']},
+    {id: 'SDC', group: 'c', ontology: 'bfo', url: '/bfo/specifically-dependent-continuant', label: 'Specifically Dependent Continuant', details: ['BFO_0000020']},
+    {id: 'Quality', group: 'c', ontology: 'bfo', url: '/bfo/quality', label: 'Quality', details: ['BFO_0000019', 'HOW-IT-IS - Qualities']},
+    {id: 'Realizable', group: 'c', ontology: 'bfo', url: '/bfo/realizable-entity', label: 'Realizable Entity', details: ['BFO_0000017', 'WHY-POTENTIAL - Realizable']},
+    {id: 'Site', group: 'c', ontology: 'bfo', url: '/bfo/site', label: 'Site', details: ['BFO_0000029']},
+    {id: 'SpatialRegion', group: 'c', ontology: 'bfo', url: '/bfo/spatial-region', label: 'Spatial Region', details: ['BFO_0000006']},
+    {id: 'Occurrent', group: 'o', ontology: 'bfo', url: '/bfo/occurrent', label: 'Occurrent', details: ['BFO_0000003']},
+    {id: 'Process', group: 'o', ontology: 'bfo', url: '/bfo/process', label: 'Process', details: ['BFO_0000015', 'HOW-IT-HAPPENS - Process']},
+    {id: 'TR', group: 'o', ontology: 'bfo', url: '/bfo/temporal-region', label: 'Temporal Region', details: ['BFO_0000008', 'WHEN - Time']},
+    {id: 'STR', group: 'o', ontology: 'bfo', url: '/bfo/spatiotemporal-region', label: 'Spatiotemporal Region', details: ['BFO_0000011']},
+  ]}
+  edges={[
+    'Entity -> Continuant', 'Entity -> Occurrent',
+    'Continuant -> IC', 'Continuant -> DC', 'IC -> ME', 'IC -> IE', 'IE -> Site', 'IE -> SpatialRegion',
+    'DC -> GDC', 'DC -> SDC', 'SDC -> Quality', 'SDC -> Realizable',
+    'Occurrent -> Process', 'Occurrent -> TR', 'Occurrent -> STR',
+  ]}
+/>
 
 ## Systematic Ontology Engineering
 
@@ -271,3 +248,9 @@ The BFO foundation provides the systematic basis for:
 ---
 
 *BFO provides the rigorous ontological foundation that ensures consistency and interoperability across all levels of the Naas Ontology.*
+
+## Learn more on docs.naas.ai
+
+import RelatedDocs from '@site/src/components/RelatedDocs';
+
+<RelatedDocs />

@@ -1,0 +1,44 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000008
+---
+
+A temporal region is a stretch of time (or a single instant) over which processes unfold. It is the WHEN bucket of ABI's [BFO 7 buckets](/ontology-essentials/top-level). A process points to its time with [occupies temporal region](/bfo/occupies-temporal-region), and an interval points to its bounds with [has first instant](/bfo/has-first-instant) and [has last instant](/bfo/has-last-instant). `ABIOntology.ttl` mirrors it as ABI's [temporal region](/abi/temporal-region) class; the people module uses that pattern for work experience (an open interval with no last instant means the job is ongoing), and the Nexus process files declare durations and retention windows as temporal regions.
+
+### When to use it
+
+- When the time span itself matters: shared by several processes, bounded by known instants, or open-ended.
+- Use [temporal instant](/bfo/temporal-instant) for a point in time and [one-dimensional temporal region](/bfo/one-dimensional-temporal-region) for an interval.
+- For a plain timestamp that nothing else refers to, a datatype property such as ABI's `created at` on [log process](/abi/log-process) is enough.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# WHEN: an interval with a first instant and no last instant (still ongoing).
+ex:aliceAtAcme a cco:ont00000228 ;       # Planned Act
+    rdfs:label "Alice working at Acme" ;
+    obo:BFO_0000199 ex:since2023 .        # occupies temporal region
+ex:since2023 a obo:BFO_0000038 ;         # one-dimensional temporal region
+    rdfs:label "From April 2023" ;
+    obo:BFO_0000222 ex:april2023 .        # has first instant
+ex:april2023 a obo:BFO_0000203 ;         # temporal instant
+    rdfs:label "1 April 2023" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Ongoing processes: a first instant but no last instant
+SELECT ?process ?start WHERE {
+  ?process obo:BFO_0000199 ?region .
+  ?region obo:BFO_0000222 ?start .
+  FILTER NOT EXISTS { ?region obo:BFO_0000224 ?end }
+}
+```

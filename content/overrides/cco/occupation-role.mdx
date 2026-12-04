@@ -1,0 +1,49 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000984
+---
+
+An Occupation Role is the role a person holds because of the work they do for an organization: "Head of Product at Acme" is a role, realized every day in Alice's work there. The people module of abi declares its own [Occupation Role](/applications/occupation-role) as equivalent to this class and gives it three links: the person bears it ([has occupation role](/applications/has-occupation-role)), an [Act of Working](/applications/act-of-working) realizes it, and it concretizes a [Mission](/applications/mission), the information that states what the person is charged with. The job title as written in the source sits on the role with [job title](/applications/job-title-people).
+
+### When to use it
+
+- For a job, a position or an assignment a person holds in an organization.
+- Keep the title as text on the role and the remit as a mission; don't make every title a class.
+- Not for permissions in a software platform (an admin or viewer of a workspace): ABI models those as separate workspace roles.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# The people-module pattern: person -> role -> act of working, role -> mission.
+ex:alice a abi:Person ;
+    rdfs:label "Alice Dupont" ;
+    abi:hasOccupationRole ex:aliceHeadOfProduct .
+ex:aliceHeadOfProduct a abi:OccupationRole ;   # equivalent to CCO Occupation Role
+    rdfs:label "Head of Product at Demo" ;
+    abi:job_title "Head of Product" ;
+    abi:hasMission ex:aliceMission .
+ex:aliceWork a abi:ActOfWorking ;
+    rdfs:label "Alice working at Demo" ;
+    obo:BFO_0000055 ex:aliceHeadOfProduct .   # realizes
+ex:aliceMission a abi:Mission ;
+    rdfs:label "Own the product roadmap" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# People and their job titles
+SELECT ?person ?name ?title WHERE {
+  ?person abi:hasOccupationRole ?role ;
+          rdfs:label ?name .
+  ?role abi:job_title ?title .
+}
+ORDER BY ?name
+```

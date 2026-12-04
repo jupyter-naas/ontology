@@ -1,0 +1,43 @@
+# Link checker config (lychee). Used by .github/workflows/links.yml (internal
+# links, blocking) and .github/workflows/links-weekly.yml (external links).
+#
+# Both workflows run lychee against the built site (`build/**/*.html`).
+# The mode-specific flags (--offline, --scheme, --include) are passed on the
+# command line; this file holds what is common to both.
+
+# Resolve root-relative links (`/cco/agent`) against the build output.
+root_dir = "build"
+# `trailingSlash: false` -> pages are build/<path>.html but linked as /<path>.
+fallback_extensions = ["html"]
+index_files = ["index.html"]
+# With trailingSlash:false, /cco is served from build/cco.html even though a
+# build/cco/ directory also exists (Cloudflare Pages picks the .html file).
+# lychee would resolve the directory first and fail, so map extensionless
+# paths to their .html file.
+remap = ['^(file://.*/build(?:/[^/.]+)+)$ $1.html']
+
+
+# Be polite to w3.org, purl.obolibrary.org and github.com.
+max_concurrency = 16
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+user_agent = "Mozilla/5.0 (compatible; ontology-link-check)"
+
+# 429 (rate limited) is not a broken link.
+accept = ["200..=299", "429"]
+
+cache = true
+max_cache_age = "1d"
+
+# Never check these.
+exclude = [
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  # Example/placeholder IRIs used in documentation snippets.
+  '^https?://example\.(com|org)',
+  '^https?://ontology\.naas\.ai/',   # the site itself: checked as internal files
+  '^https?://www\.linkedin\.com',    # blocks bots (999)
+  '^https?://(www\.)?(twitter|x)\.com',
+]
+exclude_path = ["build/404.html"]

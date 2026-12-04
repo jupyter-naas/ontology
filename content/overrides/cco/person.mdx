@@ -1,0 +1,44 @@
+---
+iri: https://www.commoncoreontologies.org/ont00001262
+---
+
+CCO's Person is the class abi uses for human beings. ABI does not replace it: `PersonOntology.ttl` declares ABI's [Person](/abi/person) as *equivalent* to it, so an individual typed with either class is the same kind of thing, and ABI adds the name properties ([first name](/abi/first-name), [last name](/abi/last-name), [full name](/abi/full-name), date of birth) on its side. Application ontologies hang their profiles on CCO Person: the GitHub ontology's [has GitHub page](/applications/has-github-page) and the LinkedIn ontology's [has social page](/applications/has-social-page) both have it as domain. ABI agents find people through the `search_person` query of `OntologySparqlQueries.ttl`, which filters on this class.
+
+### When to use it
+
+- For every real human being in the graph: employees, contacts, authors, candidates.
+- Put what the person *does* in acts ([Act of Employment](/cco/act-of-employment), ABI's [Act of Working](/applications/act-of-working)) and what they *are in a context* in roles ([Occupation Role](/cco/occupation-role)), not in properties of the person.
+- Use [Organization](/cco/organization) for companies and teams, even small ones.
+
+### Turtle example
+
+```turtle
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A person with ABI name properties and a supervisor (CCO relation).
+ex:alice a cco:ont00001262 ;             # Person (equivalent to abi:Person)
+    rdfs:label "Alice Martin" ;
+    abi:first_name "Alice" ;
+    abi:last_name "Martin" ;
+    cco:ont00001798 ex:bob .              # is supervised by
+ex:bob a cco:ont00001262 ;
+    rdfs:label "Bob Durand" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX cco: <https://www.commoncoreontologies.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Find people by name (simplified from ABI's search_person query)
+SELECT ?person ?label WHERE {
+  ?person a cco:ont00001262 ;
+          rdfs:label ?label .
+  FILTER(CONTAINS(LCASE(STR(?label)), "martin"))
+}
+ORDER BY ?label
+```

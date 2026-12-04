@@ -1,0 +1,43 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000017
+---
+
+A realizable entity is a potential that one bearer has and that shows itself only in some process: a role, a disposition, a function, a capability. It answers ABI's WHY bucket: why did this agent take part in that process? Because it bore a role or a capability that the process [realizes](/bfo/realizes). ABI uses its two main subclasses, [role](/bfo/role) and [disposition](/bfo/disposition), each mirrored in `ABIOntology.ttl` ([role](/abi/role), [disposition](/abi/disposition)); CCO's [Agent Capability](/cco/agent-capability) is another subclass.
+
+### When to use it
+
+- Ask whether the thing exists only "in potential" until something happens. If yes, it is realizable.
+- Choose [role](/bfo/role) when it comes from circumstances (a job, a membership); [disposition](/bfo/disposition) when it comes from the bearer's make-up (a skill, a fault); [function](/bfo/function) when it is what the thing was designed or evolved for.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# WHY: a reviewer role realized in a code review.
+ex:bob a cco:ont00001262 ;               # Person
+    rdfs:label "Bob" ;
+    obo:BFO_0000196 ex:bobReviewerRole .  # bearer of
+ex:bobReviewerRole a obo:BFO_0000023 ;   # role
+    rdfs:label "Bob's reviewer role" ;
+    obo:BFO_0000054 ex:review17 .         # has realization
+ex:review17 a cco:ont00000228 ;          # Planned Act
+    rdfs:label "Review of pull request 17" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Which processes realized which roles or dispositions, and whose
+SELECT ?process ?realizable ?bearer WHERE {
+  ?process obo:BFO_0000055 ?realizable .     # realizes
+  ?realizable obo:BFO_0000197 ?bearer .      # inheres in
+}
+LIMIT 100
+```

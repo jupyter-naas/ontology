@@ -1,0 +1,88 @@
+# Ontology keys and the abi modules that declare their terms (ADR 0001, D3).
+#
+# Order matters: a term declared in several modules belongs to the first key
+# below that declares it; inside one key, to the first .ttl file in byte-wise
+# path order. Globs are matched against paths relative to the abi checkout
+# (`**` matches any number of directories, `*` stays inside one directory).
+# Keys are lowercase ASCII `[a-z0-9-]+` and never change once published.
+
+ontologies:
+  - key: bfo
+    title: BFO
+    name: Basic Formal Ontology
+    include:
+      - libs/naas-abi-core/naas_abi_core/modules/bfo/**/*.ttl
+
+  - key: cco
+    title: CCO
+    name: Common Core Ontologies
+    include:
+      - libs/naas-abi-core/naas_abi_core/modules/cco/**/*.ttl
+
+  - key: abi
+    title: ABI
+    name: Agentic Brain Infrastructure
+    include:
+      - libs/naas-abi/naas_abi/ontologies/**/*.ttl
+      # Not in the ADR table: the event ontologies of abi-core services and
+      # modules. Their terms live in the http://ontology.naas.ai/abi/ namespace
+      # and are referenced by the ABI ontology, so they get pages here instead
+      # of links to IRIs that don't resolve.
+      - libs/naas-abi-core/naas_abi_core/services/*/ontologies/**/*.ttl
+      - libs/naas-abi-core/naas_abi_core/modules/*/ontologies/modules/*.ttl
+    exclude:
+      - libs/naas-abi/naas_abi/ontologies/queries/**
+      - libs/naas-abi/naas_abi/ontologies/sandbox/**
+
+  - key: applications
+    title: Applications
+    name: Application ontologies
+    # The module key (used in slug collision suffixes, D5) is the name of the
+    # directory that holds the `ontologies/` folder, e.g. `github`.
+    module_from: parent-of-ontologies
+    include:
+      - libs/naas-abi-marketplace*/**/ontologies/**/*.ttl
+    exclude:
+      - "**/queries/**"
+      - "**/*SparqlQueries.ttl"
+      - "**/graphs/**"
+      - "**/tests/**"
+
+# Terms in these namespaces never get a page, even when a .ttl file declares
+# them (W3C and common metadata vocabularies re-declared by abi files).
+ignore_namespaces:
+  - http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  - http://www.w3.org/2000/01/rdf-schema#
+  - http://www.w3.org/2002/07/owl#
+  - http://www.w3.org/2001/XMLSchema#
+  - http://www.w3.org/2004/02/skos/core#
+  - http://purl.org/dc/elements/1.1/
+  - http://purl.org/dc/terms/
+  - http://xmlns.com/foaf/0.1/
+  - http://www.w3.org/ns/prov#
+
+# First path segments an ontology key can never use (D3).
+reserved_segments:
+  - guides
+  - design-patterns
+  - ontology-essentials
+  - reference
+  - search
+  - category
+  - blog
+  - ontologies
+  - assets
+  - img
+  - people
+  - personnel
+  - graph
+  - "404"
+  - sitemap.xml
+  - robots.txt
+  - llms.txt
+  - _redirects
+  - _headers
+  - _routes.json
+
+# Where the pinned abi sources are browsed (for "Source" links on pages).
+source_browse_url: https://github.com/jupyter-naas/abi/blob/{sha}/{path}

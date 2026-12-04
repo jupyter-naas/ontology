@@ -100,3 +100,36 @@ resources/
 # OS generated files
 Thumbs.db
 
+
+# Generated ontology reference (generator/, issue #4): build output, never
+# committed. The hand-written hub pages (index.md, _category_.json) of each
+# ontology stay tracked; #15 owns them.
+/site/docs/abi/*
+/site/docs/bfo/*
+/site/docs/cco/*
+/site/docs/applications/*
+!/site/docs/abi/index.md
+!/site/docs/bfo/index.md
+!/site/docs/cco/index.md
+!/site/docs/applications/index.md
+!/site/docs/abi/_category_.json
+!/site/docs/bfo/_category_.json
+!/site/docs/cco/_category_.json
+!/site/docs/applications/_category_.json
+/site/src/data/ontology/
+
+# Generator caches: abi checkout (.cache/abi) and Python deps (.cache/pydeps)
+/.cache/
+__pycache__/
+
+# llms.txt, llms-full.txt and the per-term .md pages (generator/llms.py, #12): build output
+/site/static/llms.txt
+/site/static/llms-full.txt
+/site/static/abi/
+/site/static/bfo/
+/site/static/cco/
+/site/static/applications/
+
+# IRI dereferencing (#14): IRI -> page map and RDF exports, build output
+/site/static/iri-map.json
+/site/static/ontologies/

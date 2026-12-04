@@ -1,0 +1,40 @@
+---
+iri: http://purl.obolibrary.org/obo/BFO_0000030
+---
+
+An object is a material entity that hangs together as one unit: an organism, a laptop, a printed page. It is narrower than [material entity](/bfo/material-entity), which also covers parts of things ([fiat object part](/bfo/fiat-object-part)) and collections of things ([object aggregate](/bfo/object-aggregate)). In CCO, [Information Bearing Entity](/cco/information-bearing-entity) and [Organism](/cco/organism) are objects; ABI's PowerPoint application ontology types slides and shapes as information bearing entities, so they are objects too.
+
+### When to use it
+
+- When the thing is a single, causally unified whole: one device, one person, one document copy.
+- Use [object aggregate](/bfo/object-aggregate) for a collection whose members are objects (a team, a fleet), and [Group of Agents](/cco/group-of-agents) when the members are agents.
+
+### Turtle example
+
+```turtle
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+# A printed report is an object that carries information content.
+ex:printedReport a cco:ont00000253 ;     # Information Bearing Entity (an object)
+    rdfs:label "Printed copy of the Q3 report" ;
+    obo:BFO_0000101 ex:q3ReportContent .  # is carrier of
+ex:q3ReportContent a cco:ont00000853 ;   # Descriptive Information Content Entity
+    rdfs:label "Q3 report content" .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Objects and the information they carry
+SELECT ?object ?content WHERE {
+  ?object a/rdfs:subClassOf* obo:BFO_0000030 ;
+          obo:BFO_0000101 ?content .
+}
+LIMIT 100
+```

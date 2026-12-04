@@ -1,0 +1,55 @@
+---
+iri: https://www.commoncoreontologies.org/ont00000468
+---
+
+An Office Building, in CCO, is a [commercial facility](/cco/commercial-facility) designed for commercial, professional or bureaucratic work. ABI uses this CCO class as is (it does not mint its own) as the WHERE of an [act of working](/applications/act-of-working) at the scale of a building. The people module ties it to both parties of the job: an [organization](/abi/organization) [has office building](/applications/has-office-building), and a [person](/abi/person) [has work facility](/applications/has-work-facility). It also states that every office building is [located in](/abi/located-in) some [geospatial location](/abi/geospatial-location), which is part of the city or country the act occurs in.
+
+### When to use it
+
+- For the physical building where an organization's people work, when the source names it (a headquarters, a regional office).
+- The building is a material thing. The place where the work happens is the act's site ([occurs in](/abi/occurs-in-97dd3b)): a city or a country. Use both when both are known, and only the site when the source just says "Paris".
+- For schools, use [educational facility](/cco/educational-facility) instead.
+
+### Turtle example
+
+```turtle
+@prefix abi: <http://ontology.naas.ai/abi/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ex: <https://example.org/> .
+
+ex:acmeHq a cco:ont00000468 ;          # Office Building
+    rdfs:label "Acme Consulting headquarters" ;
+    abi:isOfficeBuildingOf ex:acme ;
+    abi:isWorkFacilityOf ex:alice ;
+    abi:locatedIn ex:acmeHqLocation .
+
+ex:acmeHqLocation a abi:GeospatialLocation ;
+    rdfs:label "10 rue de l'Exemple, Paris" .
+
+ex:acme a abi:Organization ;
+    rdfs:label "Acme Consulting" ;
+    abi:hasOfficeBuilding ex:acmeHq .
+
+ex:alice a abi:Person ;
+    rdfs:label "Alice Dupont" ;
+    abi:hasWorkFacility ex:acmeHq .
+```
+
+### SPARQL example
+
+```sparql
+PREFIX abi: <http://ontology.naas.ai/abi/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Office buildings of each organization and the people who work in them
+SELECT ?orgLabel ?buildingLabel (COUNT(DISTINCT ?person) AS ?people) WHERE {
+  ?org a abi:Organization ;
+       rdfs:label ?orgLabel ;
+       abi:hasOfficeBuilding ?building .
+  OPTIONAL { ?building rdfs:label ?buildingLabel }
+  OPTIONAL { ?person abi:hasWorkFacility ?building }
+}
+GROUP BY ?orgLabel ?buildingLabel
+ORDER BY ?orgLabel
+```
