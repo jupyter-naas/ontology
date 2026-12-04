@@ -1,13 +1,13 @@
-<!-- Title: [#<issue>] <issue title> -->
+<!-- Title: Conventional Commits, e.g. feat(generator): add property pages (#42) -->
 
-Part of #1
 Resolves #<issue>
+<!-- For a PR into an epic branch, add: Part of #<epic> -->
 
 ## What changed
 
-<!-- Short summary. Keep the diff inside the paths your issue Owns (see AGENTS.md). -->
+<!-- Short summary. -->
 
-## Decisions / deviations from the brief
+## Decisions / deviations from the issue
 
 <!-- Anything you decided that the issue did not specify, or did differently. "None" is fine. -->
 
@@ -17,7 +17,7 @@ Resolves #<issue>
 
 - [ ] `npm ci && npm run build` at the repo root succeeds
 - [ ] Definition of done from the issue is met (list each item)
-- [ ] Diff only touches paths owned by this issue
+- [ ] Generated docs are not committed (`site/docs/{abi,bfo,cco,applications}`, `site/src/data/ontology`)
 - [ ] No secrets committed
 
 ```
