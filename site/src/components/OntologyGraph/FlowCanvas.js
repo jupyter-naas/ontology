@@ -165,11 +165,14 @@ const RoutedEdge = memo(function RoutedEdge({id, data, markerEnd, sourceX, sourc
 
 /** layout="fixed": rounded step between two sides. `offset` sets how far the
  * edge leaves the node before turning, `loopY` the absolute height of a loop
- * between two bottom sides (whatever the card heights); `labelAt` [x, y]
- * places the label. */
+ * between two bottom sides (whatever the card heights), `turnY` the height of
+ * the horizontal run of a bottom-to-top edge; `labelAt` [x, y] places the
+ * label. */
 const StepEdge = memo(function StepEdge({id, data, markerEnd, ...pos}) {
-  const offset = data?.loopY != null ? data.loopY - pos.sourceY : (data?.offset ?? 20);
-  const [path, labelX, labelY] = getSmoothStepPath({...pos, borderRadius: 10, offset});
+  // Between two bottom sides, React Flow runs the loop `offset` below the
+  // lower of the two ends.
+  const offset = data?.loopY != null ? data.loopY - Math.max(pos.sourceY, pos.targetY) : (data?.offset ?? 20);
+  const [path, labelX, labelY] = getSmoothStepPath({...pos, borderRadius: 10, offset, centerY: data?.turnY});
   const [x, y] = data?.labelAt ?? [labelX, labelY];
   return (
     <>

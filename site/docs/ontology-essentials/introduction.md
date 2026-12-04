@@ -69,7 +69,7 @@ The [top-level page](/ontology-essentials/top-level) explains each one with exam
 
 Because ABI models work as BFO processes, it can route a request by the kind of process it asks for rather than by a specific AI model. See [process-centric routing](/ontology-essentials/process-routing).
 
-The process is the hub of the seven buckets: it has participants (who), occupies a temporal region (when), occurs in a site (where) and realizes roles and dispositions (why). Click a bucket to see its relations.
+The process is the hub of the seven buckets: material entities and qualities take part in it (who, how it is), it occupies a temporal region (when), occurs in a site (where), realizes roles and dispositions (why) and concretizes information (how we know). Click a bucket to see its relations.
 
 <SevenBuckets />
 

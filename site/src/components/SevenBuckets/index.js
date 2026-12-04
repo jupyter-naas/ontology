@@ -88,21 +88,28 @@ const GROUPS = [
   {id: 'why', label: 'Why · realizable', x: 800, y: 200, width: 170, height: 160},
 ].map((g) => ({...g, x: g.x + DX, tone: g.id}));
 
-// BFO relations between the buckets. Every edge end has its own port (side
-// @ position along it) and enters the bottom cards beside their zone title:
-// no two edges share a segment and none cross. The four loops into material
-// entity are nested, below the zones (`loopY` 375 to 420, whatever the card
-// heights: the ABI IRIs are longer). `labelAt` puts each label on its edge,
-// away from the others.
+// The relations of the "BFO 7 Buckets" slide (Ontology Summer School, slide
+// 29): six from the process, six between the continuants. Every edge end has
+// its own port (side @ position along it) and enters the cards beside their
+// zone title, so no two edges share a segment. The edges from the process
+// leave it left to right in the order of their targets and run at stepped
+// heights (`turnY`), the farthest one highest. Under the zones, the loops are
+// nested (`loopY`, absolute, whatever the card heights). realizable -> GDC and
+// material entity -> quality cross once, as on the slide: with this layout,
+// one crossing can't be avoided.
 const EDGES = [
   {source: 'process', target: 'temporal-region', label: 'occupies temporal region', from: 'right', to: 'left', labelAt: [465, 69]},
   {source: 'process', target: 'material-entity', label: 'has participant', from: 'left', to: 'left', offset: 22, labelAt: [72, 160]},
-  {source: 'process', target: 'site', label: 'occurs in', from: 'bottom@0.75', to: 'top@0.75', labelAt: [322, 186]},
-  {source: 'process', target: 'realizable', label: 'realizes', from: 'bottom@0.95', to: 'top@0.85', labelAt: [640, 169]},
-  {source: 'material-entity', target: 'site', label: 'located in', from: 'bottom@0.8', to: 'bottom@0.5', loopY: 375, labelAt: [240, 375]},
-  {source: 'gdc', target: 'material-entity', label: 'generically depends on', from: 'bottom@0.5', to: 'bottom@0.6', loopY: 390, labelAt: [395, 390]},
-  {source: 'quality', target: 'material-entity', label: 'inheres in', from: 'bottom@0.5', to: 'bottom@0.4', loopY: 405, labelAt: [560, 405]},
-  {source: 'realizable', target: 'material-entity', label: 'inheres in', from: 'bottom@0.5', to: 'bottom@0.2', loopY: 420, labelAt: [800, 420]},
+  {source: 'process', target: 'site', label: 'occurs in', from: 'bottom@0.6', to: 'top@0.6', labelAt: [300, 188]},
+  {source: 'process', target: 'gdc', label: 'concretizes', from: 'bottom@0.73', to: 'top@0.9', turnY: 170, labelAt: [450, 170]},
+  {source: 'process', target: 'quality', label: 'has participant', from: 'bottom@0.85', to: 'top@0.9', turnY: 156, labelAt: [640, 156]},
+  {source: 'process', target: 'realizable', label: 'realizes', from: 'bottom@0.97', to: 'top@0.85', turnY: 142, labelAt: [860, 142]},
+  {source: 'material-entity', target: 'site', label: 'located in', from: 'bottom@0.8', to: 'bottom@0.5', loopY: 375, labelAt: [207, 375]},
+  {source: 'quality', target: 'gdc', label: 'concretizes', from: 'bottom@0.25', to: 'bottom@0.8', loopY: 380, labelAt: [588, 380]},
+  {source: 'material-entity', target: 'gdc', label: 'is carrier of', from: 'bottom@0.6', to: 'bottom@0.3', loopY: 390, labelAt: [300, 390]},
+  {source: 'realizable', target: 'gdc', label: 'concretizes', from: 'bottom@0.3', to: 'bottom@0.65', loopY: 400, labelAt: [780, 400]},
+  {source: 'material-entity', target: 'quality', label: 'bearer of', from: 'bottom@0.4', to: 'bottom@0.6', loopY: 415, labelAt: [520, 415]},
+  {source: 'material-entity', target: 'realizable', label: 'material basis of*', from: 'bottom@0.2', to: 'bottom@0.7', loopY: 430, labelAt: [760, 430]},
 ].map((e) => ({...e, labelAt: [e.labelAt[0] + DX, e.labelAt[1]]}));
 
 const TITLE =

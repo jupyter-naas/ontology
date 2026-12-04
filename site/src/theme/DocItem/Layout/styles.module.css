@@ -21,12 +21,12 @@
    for the link. */
 .tocColumn {
   position: sticky;
-  top: calc(var(--ifm-navbar-height) + 1rem);
+  top: calc(var(--ifm-navbar-height) + var(--site-banner-height, 0px) + 1rem);
 }
 
 .tocColumn :global(.theme-doc-toc-desktop) {
   position: static;
-  max-height: calc(100vh - var(--ifm-navbar-height) - 4.5rem);
+  max-height: calc(100vh - var(--ifm-navbar-height) - var(--site-banner-height, 0px) - 4.5rem);
 }
 
 /* "Report an issue" under the desktop table of contents (docs.naas.ai). */

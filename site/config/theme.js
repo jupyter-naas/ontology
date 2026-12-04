@@ -85,8 +85,8 @@ const fontFamily = {
   mono: ["JetBrains Mono", "ui-monospace", "monospace"],
 };
 
-// "Work in Progress" banner. Docusaurus puts it above the navbar; it is
-// rendered under it instead (src/theme/Navbar, src/theme/AnnouncementBar).
+// "Work in Progress" banner. Docusaurus puts it above the navbar; it sticks
+// under it instead (src/theme/Navbar, src/theme/AnnouncementBar).
 const announcementBar = {
   id: "wip_announcement",
   content:

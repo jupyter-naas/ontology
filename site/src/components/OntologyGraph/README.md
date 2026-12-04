@@ -89,13 +89,15 @@ home page and `/abi`). No dagre, no zoom controls or minimap:
   with `tone`;
 - nodes: `x`, `y` (top-left corner, absolute) and an optional `width`
   (default 200; the height follows the text);
-- edges: `{source, target, label?, from?, to?, offset?, loopY?, labelAt?}`. `from` /
+- edges: `{source, target, label?, from?, to?, offset?, loopY?, turnY?, labelAt?}`. `from` /
   `to` are the sides the edge leaves and enters (`top`, `bottom`, `left`,
   `right`; default bottom to top), optionally with a position along the side
   (`bottom@0.8`: at 80% of the width; default the middle). Give edges distinct
   ports so they don't share segments. `offset` is how far the edge goes before
   turning, `loopY` the absolute height of a loop between two `bottom` ends
-  (it stays put when a card grows), `labelAt` `[x, y]` the label's center.
+  (it stays put when a card grows), `turnY` the height of the horizontal run
+  of a bottom-to-top edge (to stack the edges leaving one side), `labelAt`
+  `[x, y]` the label's center.
 
 Nodes are focusable: hovering one lights it, its neighbours and their edges
 and fades the rest; a click zooms onto that neighbourhood and opens a panel

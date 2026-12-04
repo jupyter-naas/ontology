@@ -93,7 +93,7 @@ function fixedLayout(graph) {
     targetHandle: port(e.target, 't', e.to ?? 'top'),
     type: 'step',
     className: e.dashed ? 'dashed' : undefined,
-    data: {label: e.label, offset: e.offset, loopY: e.loopY, labelAt: e.labelAt},
+    data: {label: e.label, offset: e.offset, loopY: e.loopY, turnY: e.turnY, labelAt: e.labelAt},
   }));
   for (const n of graph.nodes) {
     const width = n.width ?? NODE_WIDTH;
