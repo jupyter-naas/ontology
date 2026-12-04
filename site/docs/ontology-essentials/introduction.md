@@ -38,6 +38,8 @@ The ontology is organized in four levels, from the most general to the most spec
 
 Every class is, directly or through its parents, a subclass of a BFO class. That is what lets ABI combine data from different modules: a LinkedIn position, a GitHub pull request and an employment contract are all placed in the same small set of categories.
 
+BFO provides the categories, CCO the common concepts, ABI the concepts of its platform and domains, and application ontologies the details of one source or integration. A level does not change the meaning of the terms above it; it adds subclasses, properties and axioms.
+
 ```turtle
 @prefix obo: <http://purl.obolibrary.org/obo/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -63,11 +65,7 @@ ABI models describe anything by answering seven questions, each with one BFO cat
 
 The [top-level page](/ontology-essentials/top-level) explains each one with examples.
 
-### 3. Each level only extends the one above
-
-BFO provides the categories, CCO the common concepts, ABI the concepts of its platform and domains, and application ontologies the details of one source or integration. A level does not change the meaning of the terms above it; it adds subclasses, properties and axioms.
-
-### 4. Processes drive the routing
+### 3. Processes drive the routing
 
 Because ABI models work as BFO processes, it can route a request by the kind of process it asks for rather than by a specific AI model. See [process-centric routing](/ontology-essentials/process-routing).
 
