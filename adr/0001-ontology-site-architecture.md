@@ -1,6 +1,6 @@
 # ADR 0001: ontology.naas.ai target architecture and URL scheme
 
-- **Status:** Proposed
+- **Status:** Accepted. Applied by EPIC #1, merged into `main` in #38 (2026-12-04). The open questions below were settled with their defaults.
 - **Date:** 2026-12-02
 - **Deciders:** ontology.naas.ai maintainers (approval of this ADR's PR is the human gate of #3)
 - **Part of:** EPIC #1. Applied by #4 (generator), #5 (design tokens), #6 (clean URLs and redirects), #10 (metadata), #11 (JSON-LD), #12 (indexing) and #14 (dereferenceable IRIs).
