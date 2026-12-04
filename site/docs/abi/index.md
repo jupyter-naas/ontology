@@ -5,6 +5,7 @@ sidebar_position: 1
 ---
 
 import OntologyGraph from '@site/src/components/OntologyGraph';
+import SevenBuckets from '@site/src/components/SevenBuckets';
 
 # Agentic Brain Infrastructure (ABI)
 
@@ -42,6 +43,11 @@ import OntologyGraph from '@site/src/components/OntologyGraph';
 ### The seven buckets
 
 ABI declares one mirror class per BFO bucket, each equivalent to its BFO class, so that ABI models can be written in the `abi:` namespace: [material entity](/abi/material-entity), [site](/abi/site), [temporal region](/abi/temporal-region), [temporal instant](/abi/temporal-instant), [quality](/abi/quality), [role](/abi/role), [disposition](/abi/disposition), [process](/abi/process) and [generically dependent continuant](/abi/generically-dependent-continuant). The usual relations come with them: [has participant](/abi/has-participant), [occurs in](/abi/occurs-in-97dd3b), [realizes](/abi/realizes-3e27cb), [inheres in](/abi/inheres-in), [occupies temporal region](/abi/occupies-temporal-region).
+
+<SevenBuckets
+  ontology="abi"
+  title="ABI's seven buckets: its mirror classes of the BFO buckets (realizable entity stays BFO's: ABI mirrors role and disposition) and the relations between them"
+/>
 
 ### People, organizations and places
 

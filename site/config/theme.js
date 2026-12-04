@@ -29,9 +29,12 @@ const presetTheme = {
   ],
 };
 
+// Light by default, whatever the OS preference; the navbar switch still
+// offers dark, and a reader's choice is remembered.
 const colorMode = {
-  defaultMode: "dark",
+  defaultMode: "light",
   disableSwitch: false,
+  respectPrefersColorScheme: false,
 };
 
 // Code blocks stay dark in both themes, like docs.naas.ai: GitHub Dark
@@ -82,7 +85,15 @@ const fontFamily = {
   mono: ["JetBrains Mono", "ui-monospace", "monospace"],
 };
 
-// No announcement bar: the "Work in Progress" banner was removed in #7.
-// docusaurus.config.js still reads `theme.announcementBar`, which is undefined.
+// "Work in Progress" banner. Docusaurus puts it above the navbar; it is
+// rendered under it instead (src/theme/Navbar, src/theme/AnnouncementBar).
+const announcementBar = {
+  id: "wip_announcement",
+  content:
+    '🚧 This ontology documentation is currently <strong>Work in Progress</strong> - Content and structure may change frequently',
+  backgroundColor: "#fff3cd",
+  textColor: "#856404",
+  isCloseable: true,
+};
 
-module.exports = {presetTheme, colorMode, prism, fontFamily};
+module.exports = {presetTheme, colorMode, prism, fontFamily, announcementBar};

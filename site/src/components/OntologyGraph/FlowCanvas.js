@@ -11,12 +11,14 @@ import {
   MarkerType,
   MiniMap,
   NodeToolbar,
+  getSmoothStepPath,
   Position,
   ReactFlow,
   useReactFlow,
   useStore,
 } from '@xyflow/react';
 import '@xyflow/react/dist/base.css';
+import {createPortal} from 'react-dom';
 import Link from '@docusaurus/Link';
 import {useColorMode} from '@docusaurus/theme-common';
 import {ONTOLOGIES} from './model';
@@ -26,12 +28,36 @@ import styles from './styles.module.css';
 const LARGE = 20; // nodes: from here on, show the minimap and the controls
 const MARGIN = 240; // pan limit around the graph (px)
 const FIT = {padding: 0.08, maxZoom: 1, minZoom: 0.1};
+// No "React Flow" link in the corner of the diagrams (allowed by the MIT
+// licence of @xyflow/react).
+const PRO_OPTIONS = {hideAttribution: true};
+
+const SIDES = {top: Position.Top, bottom: Position.Bottom, left: Position.Left, right: Position.Right};
+
+/** layout="fixed": the ports its edges use, e.g. `s-bottom@0.8` (source, on
+ * the bottom side, at 80% of its width). See layout.js. */
+function PortHandles({ports}) {
+  return ports.map(({id, kind, side, at}) => (
+    <Handle
+      key={id}
+      id={id}
+      type={kind === 's' ? 'source' : 'target'}
+      position={SIDES[side]}
+      isConnectable={false}
+      className={styles.handle}
+      style={side === 'top' || side === 'bottom' ? {left: `${at * 100}%`} : {top: `${at * 100}%`}}
+    />
+  ));
+}
 
 const OntologyNode = memo(function OntologyNode({data, targetPosition, sourcePosition}) {
   const [hover, setHover] = useState(false);
   const ontology = data.ontology && ONTOLOGIES[data.ontology];
   const tone = data.tone ?? data.ontology ?? 'neutral';
   const showBadge = ontology && data.badge !== false;
+  // layout="fixed": a click focuses the node (FlowCanvas), the link to its
+  // page is in the focus panel.
+  const fixed = Boolean(data.ports);
   const body = (
     <>
       {showBadge && (
@@ -53,15 +79,22 @@ const OntologyNode = memo(function OntologyNode({data, targetPosition, sourcePos
       styles[`tone-${tone}`],
       data.role === 'focus' && styles.focus,
       data.role === 'more' && styles.more,
+      fixed && styles.focusable,
       'nopan',
     ),
+    'data-dimmed': data.dimmed || undefined,
+    'data-selected': data.selected || undefined,
     onMouseEnter: () => setHover(true),
     onMouseLeave: () => setHover(false),
   };
   return (
     <>
-      <Handle type="target" position={targetPosition} isConnectable={false} className={styles.handle} />
-      {data.url ? (
+      {fixed ? (
+        <PortHandles ports={data.ports} />
+      ) : (
+        <Handle type="target" position={targetPosition} isConnectable={false} className={styles.handle} />
+      )}
+      {data.url && !fixed ? (
         // Not in the tab order: keyboard and screen reader users get the same
         // links in the static list (index.js), which shows up on focus.
         <Link to={data.url} {...common} tabIndex={-1}>
@@ -70,8 +103,8 @@ const OntologyNode = memo(function OntologyNode({data, targetPosition, sourcePos
       ) : (
         <div {...common}>{body}</div>
       )}
-      <Handle type="source" position={sourcePosition} isConnectable={false} className={styles.handle} />
-      {data.description && (
+      {!fixed && <Handle type="source" position={sourcePosition} isConnectable={false} className={styles.handle} />}
+      {data.description && !fixed && (
         <NodeToolbar isVisible={hover} position={Position.Bottom} offset={8}>
           <div className={styles.tooltip} role="tooltip">
             {data.description}
@@ -84,7 +117,9 @@ const OntologyNode = memo(function OntologyNode({data, targetPosition, sourcePos
 
 const ClusterNode = memo(function ClusterNode({data, targetPosition, sourcePosition}) {
   return (
-    <div className={styles.cluster}>
+    <div
+      className={clsx(styles.cluster, data.tone && [styles.toned, styles[`tone-${data.tone}`]])}
+      data-dimmed={data.dimmed || undefined}>
       <Handle type="target" position={targetPosition} isConnectable={false} className={styles.handle} />
       <span className={styles.clusterLabel}>{data.label}</span>
       <Handle type="source" position={sourcePosition} isConnectable={false} className={styles.handle} />
@@ -128,7 +163,31 @@ const RoutedEdge = memo(function RoutedEdge({id, data, markerEnd, sourceX, sourc
   );
 });
 
-const edgeTypes = {routed: RoutedEdge};
+/** layout="fixed": rounded step between two sides. `offset` sets how far the
+ * edge leaves the node before turning, `loopY` the absolute height of a loop
+ * between two bottom sides (whatever the card heights); `labelAt` [x, y]
+ * places the label. */
+const StepEdge = memo(function StepEdge({id, data, markerEnd, ...pos}) {
+  const offset = data?.loopY != null ? data.loopY - pos.sourceY : (data?.offset ?? 20);
+  const [path, labelX, labelY] = getSmoothStepPath({...pos, borderRadius: 10, offset});
+  const [x, y] = data?.labelAt ?? [labelX, labelY];
+  return (
+    <>
+      <BaseEdge id={id} path={path} markerEnd={markerEnd} />
+      {data?.label && (
+        <EdgeLabelRenderer>
+          <div
+            className={clsx(styles.edgeLabel, data.state && styles[`edgeLabel-${data.state}`])}
+            style={{transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`}}>
+            {data.label}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+});
+
+const edgeTypes = {routed: RoutedEdge, step: StepEdge};
 
 /** Keeps the graph centered: React Flow fits the view on load (`fitView`);
  * this fits it again whenever the container size or the layout changes. */
@@ -187,13 +246,129 @@ function useCoarsePointer() {
   return coarse;
 }
 
+// Focus zoom onto a node and its neighbours.
+const FOCUS_FIT = {padding: 0.1, maxZoom: 1.2, duration: 400};
+
+/** layout="fixed": the node a click focused (or the hovered one), its
+ * neighbours and the edges between them. */
+function useFocus(graph) {
+  const [selected, setSelected] = useState(null);
+  const [hovered, setHovered] = useState(null);
+  const active = selected ?? hovered;
+  const focus = useMemo(() => {
+    if (!graph.fixed || !active) return null;
+    const ids = new Set([active]);
+    const edgeIds = new Set();
+    for (const e of graph.edges) {
+      if (e.source === active || e.target === active) {
+        ids.add(e.source);
+        ids.add(e.target);
+        edgeIds.add(e.id);
+      }
+    }
+    return {active, ids, edgeIds};
+  }, [graph, active]);
+  return {selected, setSelected, setHovered, focus};
+}
+
+/** Zooms onto the focused node and its neighbours, and back to the whole
+ * graph when the focus is cleared. Hovering doesn't move the view. */
+function FocusView({graph, selected}) {
+  const {fitView} = useReactFlow();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return undefined;
+    }
+    const ids = new Set(selected ? [selected] : []);
+    for (const e of graph.edges) {
+      if (e.source === selected) ids.add(e.target);
+      if (e.target === selected) ids.add(e.source);
+    }
+    const id = requestAnimationFrame(() =>
+      selected
+        ? fitView({...FOCUS_FIT, nodes: [...ids].map((n) => ({id: n}))})
+        : fitView({...FIT, duration: 400}),
+    );
+    return () => cancelAnimationFrame(id);
+    // Not on width changes: AutoFit refits then.
+  }, [graph, selected, fitView]);
+  return null;
+}
+
+/** Panel of the focused node, as in the Nexus ontology view: its bucket,
+ * IRI, definition, relations and a link to its page. Rendered under the frame
+ * (index.js), so the diagram keeps its whole width. */
+function FocusPanel({graph, nodeId, onClose}) {
+  const node = graph.nodes.find((n) => n.id === nodeId);
+  if (!node) return null;
+  const group = graph.groups.find((g) => g.id === node.group);
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  const outgoing = graph.edges.filter((e) => e.source === nodeId);
+  const incoming = graph.edges.filter((e) => e.target === nodeId);
+  const relation = (e, other) => (
+    <li key={e.id}>
+      {e.source === nodeId ? (
+        <>
+          <em>{e.label}</em> → {byId.get(other).label}
+        </>
+      ) : (
+        <>
+          {byId.get(other).label} → <em>{e.label}</em>
+        </>
+      )}
+    </li>
+  );
+  return (
+    <div
+      className={clsx(styles.panel, styles[`tone-${node.tone ?? node.ontology ?? 'neutral'}`])}
+      role="region"
+      aria-label={node.label}>
+      <button type="button" className={styles.panelClose} onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <div className={styles.panelMain}>
+        {group && <span className={styles.panelChip}>{group.label}</span>}
+        <strong className={styles.panelTitle}>{node.label}</strong>
+        {node.details?.map((d) => (
+          <span key={d} className={styles.panelId}>
+            {d}
+          </span>
+        ))}
+        {node.description && <p className={styles.panelText}>{node.description}</p>}
+        {node.url && (
+          <Link className={styles.panelLink} to={node.url}>
+            Open the {node.label} page →
+          </Link>
+        )}
+      </div>
+      <div className={styles.panelRelations}>
+        {outgoing.length > 0 && (
+          <>
+            <span className={styles.panelHeading}>Outgoing ({outgoing.length})</span>
+            <ul className={styles.panelList}>{outgoing.map((e) => relation(e, e.target))}</ul>
+          </>
+        )}
+        {incoming.length > 0 && (
+          <>
+            <span className={styles.panelHeading}>Incoming ({incoming.length})</span>
+            <ul className={styles.panelList}>{incoming.map((e) => relation(e, e.source))}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /**
  * @param graph   normalized graph (model.js)
  * @param onReady called once React Flow is initialized
  * @param onHeight called with the frame height that shows the whole graph at
  *                 the zoom imposed by the width (never above 1)
+ * @param panelSlot element under the frame for the focus panel (layout="fixed")
  */
-export default function FlowCanvas({graph, title, onReady, onHeight}) {
+export default function FlowCanvas({graph, title, onReady, onHeight, panelSlot}) {
   const ref = useRef(null);
   const {width, height} = useSize(ref);
   const coarse = useCoarsePointer();
@@ -232,6 +407,35 @@ export default function FlowCanvas({graph, title, onReady, onHeight}) {
     };
   }, [graph, width]);
 
+  // layout="fixed": hover shows a node's neighbourhood, a click focuses it
+  // (zoom, side panel); everything else is dimmed.
+  const {selected, setSelected, setHovered, focus} = useFocus(graph);
+  const shownNodes = useMemo(() => {
+    if (!focus) return nodes;
+    const groupsLit = new Set(graph.nodes.filter((n) => focus.ids.has(n.id)).map((n) => `group:${n.group}`));
+    return nodes.map((n) => {
+      if (n.type === 'cluster') return n.id === '__bounds' ? n : {...n, data: {...n.data, dimmed: !groupsLit.has(n.id)}};
+      return {...n, data: {...n.data, dimmed: !focus.ids.has(n.id), selected: n.id === selected}};
+    });
+  }, [nodes, focus, selected, graph]);
+  const shownEdges = useMemo(() => {
+    if (!focus) return edges;
+    return edges.map((e) => {
+      const lit = focus.edgeIds.has(e.id);
+      const state = lit ? 'lit' : 'dimmed';
+      return {...e, className: clsx(e.className, state), animated: lit && Boolean(selected), data: {...e.data, state}};
+    });
+  }, [edges, focus, selected]);
+  const interactive = graph.fixed
+    ? {
+        // A click on a zone counts as a click on the background.
+        onNodeClick: (_, n) => setSelected((cur) => (n.type === 'cluster' || cur === n.id ? null : n.id)),
+        onNodeMouseEnter: (_, n) => n.type !== 'cluster' && setHovered(n.id),
+        onNodeMouseLeave: () => setHovered(null),
+        onPaneClick: () => setSelected(null),
+      }
+    : {};
+
   // Height that fits the whole graph at the width-imposed zoom.
   const pad = 1 + 2 * FIT.padding;
   const widthZoom = width ? Math.min(1, width / (bounds.width * pad)) : 1;
@@ -260,17 +464,20 @@ export default function FlowCanvas({graph, title, onReady, onHeight}) {
 
   const fitZoom = Math.min(widthZoom, height ? height / (bounds.height * pad) : 1);
   // Large diagram: many nodes, or too small to read once fitted.
-  const large = graph.nodes.length >= LARGE || fitZoom < 0.7;
+  // A fixed layout is drawn to be read whole: no zoom controls or minimap.
+  const large = !graph.fixed && (graph.nodes.length >= LARGE || fitZoom < 0.7);
 
   return (
     <div ref={ref} className={styles.canvas} aria-hidden="true">
       {width > 0 && (
         <ReactFlow
-          nodes={nodes}
-          edges={edges}
+          nodes={shownNodes}
+          edges={shownEdges}
+          {...interactive}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           colorMode={colorMode}
+          proOptions={PRO_OPTIONS}
           fitView
           fitViewOptions={FIT}
           minZoom={0.1}
@@ -290,11 +497,15 @@ export default function FlowCanvas({graph, title, onReady, onHeight}) {
           onInit={onReady}
           aria-label={title}>
           <AutoFit width={width} height={height} layoutKey={layoutKey} />
+          {graph.fixed && <FocusView graph={graph} selected={selected} />}
           <Background gap={24} size={1} className={styles.background} />
           {large && <Controls showInteractive={false} position="bottom-left" className={styles.controls} />}
           {large && !coarse && <ZoomedMiniMap fitZoom={fitZoom} />}
         </ReactFlow>
       )}
+      {selected &&
+        panelSlot &&
+        createPortal(<FocusPanel graph={graph} nodeId={selected} onClose={() => setSelected(null)} />, panelSlot)}
     </div>
   );
 }

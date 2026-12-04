@@ -1,6 +1,6 @@
 // Automatic layout with dagre. Loaded with React Flow, in the lazy chunk.
 import dagre from '@dagrejs/dagre';
-import {NODE_WIDTH, nodeHeight} from './model';
+import {NODE_WIDTH, fixedBounds, nodeHeight} from './model';
 
 const GAP = 20;
 const GROUP_PAD = 14;
@@ -39,11 +39,79 @@ function flowNode(node, box, extra = {}) {
 }
 
 /**
+ * layout="fixed": groups and nodes where the author put them (absolute x, y),
+ * edges from one side of a node to a side of another (`from` / `to`: top,
+ * bottom, left, right, optionally `@0.2` for the position along the side),
+ * drawn as rounded steps. For diagrams whose arrangement carries meaning,
+ * such as the seven buckets.
+ */
+function fixedLayout(graph) {
+  // Invisible frame over the whole drawing: fitView and the frame height only
+  // count nodes, and edges may loop outside them (under the bottom row).
+  const bounds = fixedBounds(graph);
+  const nodes = [
+    {
+      id: '__bounds',
+      type: 'cluster',
+      position: {x: 0, y: 0},
+      width: bounds.width,
+      height: bounds.height,
+      data: {label: ''},
+      style: {visibility: 'hidden'},
+      selectable: false,
+      draggable: false,
+      zIndex: -2,
+    },
+  ];
+  for (const grp of graph.groups) {
+    nodes.push({
+      id: `group:${grp.id}`,
+      type: 'cluster',
+      position: {x: grp.x, y: grp.y},
+      width: grp.width,
+      height: grp.height,
+      data: {label: grp.label, tone: grp.tone},
+      selectable: false,
+      draggable: false,
+      zIndex: -1,
+    });
+  }
+  // Each edge end is a port: a side, and a position along it (`bottom@0.8`,
+  // default the middle). Distinct ports keep edges from sharing segments.
+  const ports = new Map(graph.nodes.map((n) => [n.id, new Map()]));
+  const port = (nodeId, kind, spec) => {
+    const [side, at = '0.5'] = spec.split('@');
+    const id = `${kind}-${side}@${at}`;
+    ports.get(nodeId).set(id, {id, kind, side, at: Number(at)});
+    return id;
+  };
+  const edges = graph.edges.map((e) => ({
+    id: e.id,
+    source: e.source,
+    target: e.target,
+    sourceHandle: port(e.source, 's', e.from ?? 'bottom'),
+    targetHandle: port(e.target, 't', e.to ?? 'top'),
+    type: 'step',
+    className: e.dashed ? 'dashed' : undefined,
+    data: {label: e.label, offset: e.offset, loopY: e.loopY, labelAt: e.labelAt},
+  }));
+  for (const n of graph.nodes) {
+    const width = n.width ?? NODE_WIDTH;
+    nodes.push({
+      ...flowNode(n, {x: n.x + width / 2, y: n.y + nodeHeight(n) / 2, width, height: nodeHeight(n)}),
+      data: {...n, ports: [...ports.get(n.id).values()]},
+    });
+  }
+  return {nodes, edges, direction: 'TB'};
+}
+
+/**
  * Returns React Flow `nodes` and `edges`. Class hierarchies (graphs with a
  * `focus`) whose subclasses don't fit on one row get them in a grid box
  * hanging from the class, instead of one very wide row.
  */
 export function layoutGraph(graph, width) {
+  if (graph.fixed) return fixedLayout(graph);
   const direction = graph.direction === 'LR' ? 'LR' : 'TB';
   const kids = graph.focus ? graph.nodes.filter((n) => n.role === 'child' || n.role === 'more') : [];
   const cols = columnsFor(width, kids.length);

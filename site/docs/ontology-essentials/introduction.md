@@ -4,6 +4,8 @@ slug: /
 ---
 
 import OntologyGraph from '@site/src/components/OntologyGraph';
+import OntologyLayers from '@site/src/components/OntologyLayers';
+import SevenBuckets from '@site/src/components/SevenBuckets';
 
 # Introduction
 
@@ -15,21 +17,14 @@ This site documents every class and property of those ontologies, one page per t
 
 The ontology is organized in four levels, from the most general to the most specific:
 
-<OntologyGraph
-  title="The four ontology levels, from BFO to the applications"
-  groups={[
-    {id: 'top', label: 'Top-Level'},
-    {id: 'mid', label: 'Mid-Level'},
-    {id: 'domain', label: 'Domain-Level'},
-    {id: 'app', label: 'Application-Level'},
+<OntologyLayers
+  title="The four ontology levels, from BFO to the applications. Each level extends the one above it."
+  layers={[
+    {level: 'Top-Level', levelUrl: '/ontology-essentials/top-level', ontology: 'bfo', url: '/bfo', label: 'BFO - Basic Formal Ontology', description: 'The most general categories: process, quality, role, information.', details: ['bfo-core.ttl', 'owl.ttl']},
+    {level: 'Mid-Level', levelUrl: '/ontology-essentials/mid-level', ontology: 'cco', url: '/cco', label: 'CCO - Common Core Ontologies', description: 'Concepts shared across domains: person, organization, planned act.', details: ['AgentOntology.ttl', 'EventOntology.ttl', 'QualityOntology.ttl', 'ArtifactOntology.ttl']},
+    {level: 'Domain-Level', levelUrl: '/ontology-essentials/domain-level', ontology: 'abi', url: '/abi', label: 'Domain-Level Ontologies', description: "ABI's own classes: agents, workspaces, people, organizations.", details: ['AIAgentOntology.ttl', 'OrganizationOntology.ttl', 'CapabilityOntology.ttl', 'PersonOntology.ttl']},
+    {level: 'Application-Level', levelUrl: '/ontology-essentials/application-level', ontology: 'applications', url: '/applications', label: 'Application-Level Ontologies', description: 'The marketplace modules: one source or integration each.', details: ['FoundryOntology.ttl', 'DataSourceOntology.ttl']},
   ]}
-  nodes={[
-    {id: 'A', group: 'top', ontology: 'bfo', url: '/bfo', label: 'BFO - Basic Formal Ontology', details: ['bfo-core.ttl', 'owl.ttl']},
-    {id: 'B', group: 'mid', ontology: 'cco', url: '/cco', label: 'CCO - Common Core Ontologies', details: ['AgentOntology.ttl', 'EventOntology.ttl', 'QualityOntology.ttl', 'ArtifactOntology.ttl']},
-    {id: 'C', group: 'domain', ontology: 'abi', url: '/abi', label: 'Domain-Level Ontologies', details: ['AIAgentOntology.ttl', 'OrganizationOntology.ttl', 'CapabilityOntology.ttl', 'PersonOntology.ttl']},
-    {id: 'D', group: 'app', ontology: 'applications', url: '/applications', label: 'Application-Level Ontologies', details: ['FoundryOntology.ttl', 'DataSourceOntology.ttl']},
-  ]}
-  edges={['A -> B', 'B -> C', 'C -> D']}
 />
 
 - **[BFO](/bfo)**, the top level: the most general categories, such as [process](/bfo/process), [quality](/bfo/quality), [role](/bfo/role) and [generically dependent continuant](/bfo/generically-dependent-continuant) (information).
@@ -56,7 +51,17 @@ abi:Process a owl:Class ;
 
 ### 2. Seven questions, seven buckets
 
-ABI models answer seven questions with seven BFO categories: WHO/WHAT (material entity), WHERE (site), WHEN (temporal region), HOW IT IS (quality), WHY (role, disposition), HOW IT HAPPENS (process) and HOW WE KNOW (information). The [top-level page](/ontology-essentials/top-level) explains each one.
+ABI models describe anything by answering seven questions, each with one BFO category:
+
+- **WHO**: the things and agents that take part, a [material entity](/bfo/material-entity) such as a person, an organization or a server.
+- **WHAT**: what happens, a [process](/bfo/process) such as a sale, a meeting or an agent's answer.
+- **WHEN**: the time it takes, a [temporal region](/bfo/temporal-region): an instant or an interval.
+- **WHERE**: the place it happens or things are located, a [site](/bfo/site) such as an office, a region or a cloud zone.
+- **HOW IT IS**: the characteristics of a thing, a [quality](/bfo/quality) such as a size, a status or a color.
+- **WHY**: what a thing can do or is for, a [realizable entity](/bfo/realizable-entity): a [role](/bfo/role), a [disposition](/bfo/disposition) or a [function](/bfo/function).
+- **HOW WE KNOW**: the information about all of these, a [generically dependent continuant](/bfo/generically-dependent-continuant) such as a document, a record or a dataset.
+
+The [top-level page](/ontology-essentials/top-level) explains each one with examples.
 
 ### 3. Each level only extends the one above
 
@@ -65,6 +70,10 @@ BFO provides the categories, CCO the common concepts, ABI the concepts of its pl
 ### 4. Processes drive the routing
 
 Because ABI models work as BFO processes, it can route a request by the kind of process it asks for rather than by a specific AI model. See [process-centric routing](/ontology-essentials/process-routing).
+
+The process is the hub of the seven buckets: it has participants (who), occupies a temporal region (when), occurs in a site (where) and realizes roles and dispositions (why). Click a bucket to see its relations.
+
+<SevenBuckets />
 
 ## Modular AI integration
 
