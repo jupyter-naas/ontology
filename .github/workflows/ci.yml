@@ -62,3 +62,7 @@ jobs:
 
       - name: Check output
         run: test -f build/index.html
+
+      # Unit tests of the site plugins (dependencies installed by the build).
+      - name: Site plugin tests
+        run: npm --prefix site test
