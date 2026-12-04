@@ -10,6 +10,13 @@ name: Lighthouse
 # Budgets (lighthouserc.json): Performance >= 90, Accessibility >= 95,
 # Best Practices >= 95, SEO >= 95, on mobile and desktop.
 #
+# Mobile Performance is a warning, not a failure. Mobile CPU throttling is a
+# fixed 4x slowdown of the runner, and GitHub runners differ a lot in speed
+# (Lighthouse benchmarkIndex ~2,200 to ~4,000): the same commit scored 0.87
+# to 0.95 depending on the runner. The mobile >= 90 target is checked with
+# PageSpeed Insights on the Cloudflare preview instead. Every other budget,
+# and desktop Performance, still fails the job.
+#
 # The site is built once; the Lighthouse and axe jobs reuse the build artifact.
 
 on:
@@ -87,13 +94,33 @@ jobs:
       # lighthouserc.json starts a static server on the build (gzip + clean
       # URLs, like Pages), runs each URL 3 times and asserts the median.
       # Reports go to temporary public storage; the links are in the log.
+      # Mobile: same config with categories:performance downgraded to "warn"
+      # (see the header). Failed warnings are surfaced as annotations.
       - name: Run Lighthouse CI
         run: |
+          config=lighthouserc.json
           preset=()
           if [ "${{ matrix.form-factor }}" = desktop ]; then
             preset=(--collect.settings.preset=desktop)
+          else
+            config="$RUNNER_TEMP/lighthouserc.mobile.json"
+            node -e '
+              const rc = require("./lighthouserc.json");
+              rc.ci.assert.assertions["categories:performance"][0] = "warn";
+              process.stdout.write(JSON.stringify(rc, null, 2));
+            ' > "$config"
           fi
-          npx --yes @lhci/cli@0.16.1 autorun "${preset[@]}"
+          npx --yes @lhci/cli@0.16.1 autorun --config="$config" "${preset[@]}"
+          node -e '
+            const fs = require("fs");
+            const file = ".lighthouseci/assertion-results.json";
+            if (!fs.existsSync(file)) process.exit(0);
+            for (const r of JSON.parse(fs.readFileSync(file, "utf8"))) {
+              if (r.passed) continue;
+              const path = new URL(r.url).pathname;
+              console.log(`::${r.level === "error" ? "error" : "warning"}::Lighthouse ${{ matrix.form-factor }} ${r.auditProperty || r.auditId} ${r.actual} < ${r.expected} on ${path}`);
+            }
+          '
 
       - name: Upload reports
         if: always()
